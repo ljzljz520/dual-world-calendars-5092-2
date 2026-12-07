@@ -1,0 +1,137 @@
+{
+  "format": "dual-calendar-island-save",
+  "formatVersion": 1,
+  "sampleId": "SAVE-03-CROSS-MONTH-W072",
+  "storyMoment": "跨月读档后 · 潮港闰潮日 · 阿岚凭固定世界时刻预约入场，两张票均已核销 · W-072（2026-03-14）",
+  "annotatedStoryDates": [
+    {
+      "record": "ticket.TK-TIME-01.anchor（固定世界时刻预约的存储形式）",
+      "storage": {
+        "kind": "world-time",
+        "worldDay": 72,
+        "iso": "2026-03-14T00:00:00Z",
+        "tideLocalDisplayDate": "潮历 1年 闰潮日"
+      }
+    },
+    {
+      "record": "crossMonthBoundary（跨月读档跨越的世界月界）",
+      "storage": { "fromWorldDay": 58, "fromISO": "2026-02-28", "toWorldDay": 59, "toISO": "2026-03-01" }
+    },
+    {
+      "record": "roundTrip.reverseLookup",
+      "storage": { "tideLocal": "潮历 1年 潮二月·23", "worldDay": 46, "reefLocal": "礁历 第1轮 闰段·1" }
+    }
+  ],
+  "worldDay": 72,
+  "regionId": "tide-harbor",
+  "indexes": {
+    "tide": { "leap-gala": { "occurrenceId": "tide:leap-gala#1", "ordinal": 1, "cycleId": "C1" } },
+    "reef": {
+      "leap-gala": { "occurrenceId": "reef:leap-gala#1", "ordinal": 1, "cycleId": "C1" },
+      "rest-jubilee": { "occurrenceId": "reef:rest-jubilee#1", "ordinal": 1 }
+    }
+  },
+  "appointment": {
+    "id": "AP-PLAYER",
+    "anchor": "festival",
+    "calendarId": "tide",
+    "festivalId": "leap-gala",
+    "occurrenceId": "tide:leap-gala#1",
+    "ordinal": 1,
+    "cycleId": "C1",
+    "createdAtWorldDay": 72,
+    "snapshotWorldDay": 72,
+    "resolvedWorldDay": 72
+  },
+  "quest": {
+    "id": "q-gala-reward",
+    "claimed": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "worldDay": 46,
+      "localLabel": "礁历 第1轮 闰段·1",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "rewardClaims": {
+    "C1": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "calendarId": "reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "regionId": "star-reef",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "tickets": {
+    "TK-TIME-01": {
+      "status": "redeemed",
+      "redeemedAt": { "seq": 2, "worldDay": 72, "isoDate": "2026-03-14", "localLabel": "潮历 1年 闰潮日" }
+    },
+    "TK-FEST-02": {
+      "status": "redeemed",
+      "redeemedAt": { "seq": 1, "worldDay": 46, "isoDate": "2026-02-16", "localLabel": "礁历 第1轮 闰段·1" }
+    }
+  },
+  "redemptions": [
+    {
+      "seq": 1,
+      "ticketId": "TK-FEST-02",
+      "guest": "阿礁",
+      "ticketTitle": "星礁下一次闰日庆典 · 节俗身份预约",
+      "anchorKind": "festival",
+      "venueId": "venue-reef",
+      "regionId": "star-reef",
+      "gateVenueId": "venue-reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "occurrenceId": "reef:leap-gala#1",
+      "cycleId": "C1",
+      "result": "admitted",
+      "redeemedAtISO": "2026-02-16T00:00:00Z"
+    },
+    {
+      "seq": 2,
+      "ticketId": "TK-TIME-01",
+      "guest": "阿岚",
+      "ticketTitle": "潮港闰庆席位 · 固定世界时刻预约",
+      "anchorKind": "world-time",
+      "venueId": "venue-tide",
+      "regionId": "tide-harbor",
+      "gateVenueId": "venue-tide",
+      "worldDay": 72,
+      "isoDate": "2026-03-14",
+      "localLabel": "潮历 1年 闰潮日",
+      "occurrenceId": null,
+      "cycleId": null,
+      "result": "admitted",
+      "redeemedAtISO": "2026-03-14T00:00:00Z"
+    }
+  ],
+  "events": [
+    { "seq": 1, "type": "game.start", "worldDay": 0, "message": "抵达双历法海岛" },
+    { "seq": 2, "type": "redeem", "worldDay": 46, "message": "票据 TK-FEST-02（阿礁）在星礁 · 闰段广场核销入场 @ 礁历 第1轮 闰段·1" },
+    { "seq": 3, "type": "reward", "worldDay": 46, "message": "领取周期奖励 C1（经 reef:leap-gala#1）" },
+    { "seq": 4, "type": "clock", "worldDay": 59, "message": "世界钟 W-58 → W-59（越过世界月界 2026-02-28 → 2026-03-01），完成跨月" },
+    { "seq": 5, "type": "save.reload", "worldDay": 59, "message": "跨月后读档：两张票据状态与 C1 领奖标志完整恢复" },
+    { "seq": 6, "type": "travel", "worldDay": 72, "message": "跨区返回「潮港」，世界日保持 W-72", "fromRegionId": "star-reef", "toRegionId": "tide-harbor", "localLabel": "潮历 1年 闰潮日" },
+    { "seq": 7, "type": "redeem", "worldDay": 72, "message": "票据 TK-TIME-01（阿岚）在潮港 · 闰庆主会场核销入场 @ 潮历 1年 闰潮日" },
+    { "seq": 8, "type": "appointment", "worldDay": 72, "message": "建立玩家约会索引 → tide:leap-gala#1（潮历 1年 闰潮日 / W-72），等待调历抉择" }
+  ],
+  "adjustment": null,
+  "decision": null,
+  "visitedRegions": ["tide-harbor", "star-reef"],
+  "checklist": {
+    "observeReef": true,
+    "jumpReef": true,
+    "observeTide": true,
+    "redeemedBoth": true,
+    "crossMonthReloaded": true,
+    "adjusted": false,
+    "decided": false,
+    "rewarded": true
+  }
+}

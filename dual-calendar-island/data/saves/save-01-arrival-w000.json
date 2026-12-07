@@ -1,0 +1,44 @@
+{
+  "format": "dual-calendar-island-save",
+  "formatVersion": 1,
+  "sampleId": "SAVE-01-ARRIVAL",
+  "storyMoment": "初抵双历法海岛 · 潮港码头 · 世界日 W-000（2026-01-01）",
+  "annotatedStoryDates": [
+    { "record": "worldClock.epoch", "storage": { "worldDay": 0, "iso": "2026-01-01T00:00:00Z" } },
+    { "record": "tide.localAtEpoch", "storage": "潮历 1年 潮一月·1" }
+  ],
+  "worldDay": 0,
+  "regionId": "tide-harbor",
+  "indexes": {
+    "tide": { "leap-gala": { "occurrenceId": "tide:leap-gala#1", "ordinal": 1, "cycleId": "C1" } },
+    "reef": {
+      "leap-gala": { "occurrenceId": "reef:leap-gala#1", "ordinal": 1, "cycleId": "C1" },
+      "rest-jubilee": { "occurrenceId": "reef:rest-jubilee#1", "ordinal": 1 }
+    }
+  },
+  "appointment": null,
+  "quest": { "id": "q-gala-reward", "claimed": null },
+  "rewardClaims": {},
+  "tickets": {
+    "TK-TIME-01": { "status": "valid", "redeemedAt": null },
+    "TK-FEST-02": { "status": "valid", "redeemedAt": null }
+  },
+  "redemptions": [],
+  "events": [
+    { "seq": 1, "type": "game.start", "worldDay": 0, "message": "抵达双历法海岛" },
+    { "seq": 2, "type": "story", "worldDay": 0, "message": "潮港码头告示：闰日庆典将在潮历1年闰潮日（W-072）与星礁第1轮闰段初一（W-046）分别举行" }
+  ],
+  "adjustment": null,
+  "decision": null,
+  "visitedRegions": ["tide-harbor"],
+  "checklist": {
+    "observeReef": false,
+    "jumpReef": false,
+    "observeTide": false,
+    "redeemedBoth": false,
+    "crossMonthReloaded": false,
+    "adjusted": false,
+    "decided": false,
+    "rewarded": false
+  }
+}

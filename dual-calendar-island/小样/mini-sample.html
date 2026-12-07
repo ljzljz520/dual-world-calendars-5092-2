@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>双历法海岛 · 双年历小样（人工标注节庆对应日期）</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    body { background: var(--sand); }
+    .sample-wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+    .sample-stamp { display:inline-flex; align-items:center; gap:6px; border:2px solid var(--reef); color:var(--reef-dark);
+      border-radius: 8px; padding: 4px 12px; font-weight: 900; letter-spacing: .08em; font-size: .8rem; transform: rotate(-2deg);
+      background: #fff7ed; }
+    .ann-tag { color: var(--reef-dark); font-weight: 700; }
+    .engine-tag { color: var(--teal-dark); font-weight: 700; }
+    .verify-pass { color: var(--green); font-weight: 900; }
+    .verify-fail { color: var(--red); font-weight: 900; }
+    .tally { position: sticky; top: 10px; z-index: 5; }
+    .mini-tool { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 10px 0; }
+    .mini-tool select { padding: 8px 10px; border-radius: 9px; border:1px solid var(--line); background:var(--paper); font-size:.9rem; }
+    .result-box { border-radius: 12px; padding: 14px 16px; background: var(--paper-2); border:1px solid var(--line); font-size:.92rem; line-height:1.8; }
+    .seg-chip { display:inline-block; margin:2px 4px 2px 0; padding:2px 10px; border-radius:999px; background:var(--teal-soft); color:var(--teal-dark); font-size:.8rem; font-weight:700; }
+    .seg-chip.inter { background:var(--reef-soft); color:var(--reef-dark); }
+  </style>
+</head>
+<body>
+  <div class="sample-wrap">
+    <header class="hero" style="margin-bottom:18px">
+      <h2>双历法海岛 · 双年历小样</h2>
+      <p>这是一份<strong>人工标注</strong>的节庆对应日期小样：标注者依据 <code>data/island-data.json</code> 里一组明确的固定月表逐条手算（参照编号 <strong>DCI-REF-001</strong>，标注日 2026-12-07）；本页再用同一项目的引擎 <code>assets/engine.js</code> 现场复算，逐格对照。标注与引擎同源数据、不同算法路径，互为独立核对。</p>
+      <div class="btn-row" style="margin-top:10px">
+        <a class="btn btn-primary" href="../index.html">进入完整可玩关卡 →</a>
+        <a class="btn btn-ghost" href="../data/reference-dates.json" target="_blank" rel="noopener">查看人工标注 JSON</a>
+      </div>
+    </header>
+
+    <div id="tally" class="card tally" style="margin-bottom:18px">正在逐项对照…</div>
+
+    <section class="card">
+      <h2>一、驱动基础年历的固定月表</h2>
+      <p class="muted">两套历法都由显式月表驱动；世界钟 W 的纪元为 2026-01-01（W-0），礁历纪元偏移 W-6。</p>
+      <div class="grid-2">
+        <div>
+          <h3><span class="badge badge-teal">潮历 · 潮港</span> 平年 144 日</h3>
+          <div id="tide-inputs"></div>
+          <p class="small">奇年（第 1、3 年）在<strong>潮三月之后</strong>插入 1 日闰段「闰潮日」，该年长 145 日；潮历闰日庆典就在闰潮日。</p>
+        </div>
+        <div>
+          <h3><span class="badge badge-amber">礁历 · 星礁</span> 平轮 60 日（短周期）</h3>
+          <div id="reef-inputs"></div>
+          <p class="small">每轮三段各 20 日；第 1、3、5 轮（0 基 0、2、4）在<strong>礁二与礁三之间</strong>插入 3 日「闰段」，闰轮长 63 日。休庆固定在每轮<strong>序日 42</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>二、同名闰日庆典 · 两个人工标注日期 ↔ 引擎复算</h2>
+      <p>同一海岛周期 C1/C2 把两套历法的两次发生配对：<strong>周期身份唯一</strong>（occurrenceId / cycleId），<strong>显示日期各自不同</strong>。</p>
+      <div class="table-wrap"><table class="data" id="corr-table">
+        <thead><tr><th>周期</th><th>历法</th><th>人工标注显示日期</th><th>人工标注 W / ISO</th><th>引擎复算</th><th>对照</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>三、短周期地区 · 两轮节庆手列</h2>
+      <p class="muted">手列星礁第 1 轮（闰轮 63 日）与第 2 轮（平轮 60 日）的段展开与节庆序日；每行都与引擎的 <code>worldToLocal</code> 结果核对。</p>
+      <div id="two-rounds"></div>
+    </section>
+
+    <section class="card">
+      <h2>四、反向查回：用潮港时刻查星礁原日期（RL-01）</h2>
+      <p>手列短周期两轮后，用另一个地区（潮港）的一个本地时刻反向换算到世界日 W，再查回星礁的原始日期。</p>
+      <div class="result-box" id="rl-static"></div>
+      <div class="mini-tool">
+        <label for="rt-select" class="small"><strong>自选一条手列往返用例：</strong></label>
+        <select id="rt-select"></select>
+        <button class="btn btn-primary btn-sm" id="rt-run">反向查回并往返</button>
+      </div>
+      <div class="result-box" id="rt-result">选择用例后点击按钮。</div>
+    </section>
+
+    <section class="card">
+      <h2>五、边缘局面：闰段与休庆同日（EDGE-LEAP-REST-01）</h2>
+      <div id="edge-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>六、单因子变更实验：只改一处输入，并排核对</h2>
+      <p>补丁 <code>months.2.days: 24 → 25</code>（潮历潮三月天数）。引擎的叶子差异比对必须证明<strong>全数据树恰有 1 处变化</strong>；下方左右两列分别是人工参照的 before/after 与引擎在两份数据上的复算。</p>
+      <div id="mutation-diff"></div>
+      <div class="table-wrap" style="margin-top:12px"><table class="data" id="mut-table">
+        <thead><tr><th>核对格</th><th>原始（24 日）人工/引擎</th><th>仅改一处（25 日）人工/引擎</th><th>对照</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <footer class="footer" style="margin-top:24px">
+      双历法海岛小样 · 数据：<code>data/island-data.json</code> + 人工参照 <code>data/reference-dates.json</code> ·
+      独立复核：<code>python3 -I tools/independent_ref.py</code>（67 项）· 全量校验：<code>bash run-checks.sh</code>
+    </footer>
+  </div>
+
+  <script src="../assets/engine.js"></script>
+  <script src="../assets/island-data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.DualCalendar;
+    var DATA = window.ISLAND_DATA;
+    var REF = DATA.reference;
+    var counts = { pass: 0, fail: 0 };
+    var tallyEl = document.getElementById('tally');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function mark(ok) { return ok ? '<span class="verify-pass">✓ 一致</span>' : '<span class="verify-fail">× 不一致</span>'; }
+    function record(ok) { if (ok) counts.pass += 1; else counts.fail += 1; renderTally(); return ok; }
+    function renderTally() {
+      var all = counts.pass + counts.fail;
+      tallyEl.innerHTML = '<strong>人工标注 × 引擎复算对照：</strong>共 ' + all +
+        ' 格，<span class="verify-pass">' + counts.pass + ' 一致</span>' +
+        (counts.fail ? '，<span class="verify-fail">' + counts.fail + ' 不一致</span>' : '，全部一致 ✓');
+    }
+
+    /* 一、固定月表 */
+    function monthTable(calId) {
+      var cal = DATA.calendars[calId];
+      var rows = cal.months.map(function (m, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.name) + '</td><td>' + m.days + ' 日</td></tr>';
+      }).join('');
+      var ic = cal.intercalary;
+      return '<div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>固定月</th><th>天数</th></tr></thead><tbody>' +
+        rows + '</tbody></table>' +
+        (ic ? '<p class="small" style="margin-top:8px">闰段：<span class="seg-chip inter">' + esc(ic.name) + ' · ' + ic.days +
+        ' 日</span> 规则：' + esc(ic.note) + '</p>' : '');
+    }
+    document.getElementById('tide-inputs').innerHTML = monthTable('tide');
+    document.getElementById('reef-inputs').innerHTML = monthTable('reef');
+
+    /* 二、对应表逐格对照 */
+    var corrBody = document.querySelector('#corr-table tbody');
+    REF.festivalCorrespondence.forEach(function (cycle) {
+      cycle.twoLocalDates.forEach(function (ann) {
+        var got = D.findOccurrence(DATA, ann.occurrenceId);
+        var ok = got.worldDay === ann.worldDay && got.isoDate === ann.isoDate && got.localLabel === ann.localDisplayDate;
+        record(ok);
+        corrBody.insertAdjacentHTML('beforeend',
+          '<tr><td><span class="badge badge-teal">' + esc(cycle.cycleId) + '</span><div class="tiny muted">' + esc(cycle.edition) + '</div></td>' +
+          '<td><span class="badge ' + (ann.calendarId === 'reef' ? 'badge-amber' : 'badge-teal') + '">' +
+          esc(DATA.calendars[ann.calendarId].name) + '</span><div class="mono tiny">' + esc(ann.occurrenceId) + '</div></td>' +
+          '<td class="ann-tag">' + esc(ann.localDisplayDate) + '</td>' +
+          '<td class="mono">W-' + ann.worldDay + '<br><span class="tiny muted">' + ann.isoDate + '</span></td>' +
+          '<td class="engine-tag">' + esc(got.localLabel) + '<br><span class="mono tiny">W-' + got.worldDay + ' · ' + got.isoDate + '</span></td>' +
+          '<td>' + mark(ok) + '</td></tr>');
+      });
+    });
+
+    /* 三、两轮手列 */
+    var roundsEl = document.getElementById('two-rounds');
+    REF.shortCycleTwoRounds.forEach(function (rd) {
+      var segChips = rd.segments.map(function (s) {
+        var inter = s.indexOf('闰段') === 0;
+        return '<span class="seg-chip' + (inter ? ' inter' : '') + '">' + esc(s) + '</span>';
+      }).join('');
+      var festRows = rd.festivals.map(function (f) {
+        var local = D.worldToLocal(DATA, 'reef', f.worldDay);
+        var isoOk = D.isoDate(f.worldDay, DATA) === f.isoDate;
+        var ordOk = local.ordinalInCycle === f.ordinalInRound;
+        var labelOk = local.label === f.localDisplayDate;
+        var ok = isoOk && ordOk && labelOk;
+        record(ok);
+        return '<tr><td><strong>' + esc(f.name) + '</strong></td>' +
+          '<td class="ann-tag">' + esc(f.localDisplayDate) + '</td>' +
+          '<td class="mono">序日 ' + f.ordinalInRound + '<br>W-' + f.worldDay + ' · ' + f.isoDate + '</td>' +
+          '<td class="engine-tag">' + esc(local.label) + '<br><span class="tiny">引擎序日 ' + local.ordinalInCycle + ' · ' + D.isoDate(f.worldDay, DATA) + '</span></td>' +
+          '<td>' + (f.annotation ? '<div class="tiny ann-tag">标注注记：' + esc(f.annotation) + '</div>' : '<span class="muted tiny">—</span>') + '</td>' +
+          '<td>' + mark(ok) + '</td></tr>';
+      }).join('');
+      roundsEl.insertAdjacentHTML('beforeend',
+        '<div class="ticket-card" style="margin-bottom:14px">' +
+        '<div class="ticket-head"><h3 style="margin:0">第 ' + rd.roundNumber + ' 轮 · ' +
+        (rd.roundKind === 'leap' ? '闰轮' : '平轮') + '（' + rd.roundLengthDays + ' 日，起点 W-' + rd.roundStartWorldDay + '）</h3>' +
+        '<span class="badge ' + (rd.roundKind === 'leap' ? 'badge-amber' : 'badge-gray') + '">人工手列</span></div>' +
+        '<div style="margin:8px 0">' + segChips + '</div>' +
+        '<div class="table-wrap"><table class="data"><thead><tr><th>节庆</th><th>人工标注日期</th><th>人工序日 / W</th><th>引擎复算</th><th>标注注记</th><th>对照</th></tr></thead>' +
+        '<tbody>' + festRows + '</tbody></table></div></div>');
+    });
+
+    /* 四、RL-01 + 可选手列用例 */
+    var rl = REF.reverseLookup;
+    var rlW = D.localToWorld(DATA, rl.fromCalendar, rl.fromLocalRef);
+    var rlBack = D.worldToLocal(DATA, rl.toCalendar, rlW);
+    var rlOk = rlW === rl.worldDay && rlBack.label === rl.toLocalDisplayDate;
+    record(rlOk);
+    document.getElementById('rl-static').innerHTML =
+      'RL-01：<span class="ann-tag">潮历「' + esc(rl.fromLocalDisplayDate) + '」</span>' +
+      '（ref ' + esc(JSON.stringify(rl.fromLocalRef)) + '）→ 引擎换算 <span class="mono">W-' + rlW + '</span>' +
+      '（人工标注 W-' + rl.worldDay + ' / ' + rl.isoDate + '）→ 同世界日星礁查回 <span class="ann-tag">「' + esc(rlBack.label) + '」</span>' +
+      '（人工标注「' + esc(rl.toLocalDisplayDate) + '」） ' + mark(rlOk) +
+      '<div class="tiny muted" style="margin-top:6px">' + esc(rl.description) + '</div>';
+
+    var rtSelect = document.getElementById('rt-select');
+    REF.roundTripCases.forEach(function (c, i) {
+      rtSelect.insertAdjacentHTML('beforeend',
+        '<option value="' + i + '">' + c.caseId + ' · ' + DATA.calendars[c.calendarId].name + '「' + esc(c.localDisplayDate) + '」</option>');
+    });
+    document.getElementById('rt-run').addEventListener('click', function () {
+      var c = REF.roundTripCases[Number(rtSelect.value)];
+      var w = D.localToWorld(DATA, c.calendarId, c.localRef);
+      var back = D.worldToLocal(DATA, c.calendarId, w);
+      var otherId = c.calendarId === 'tide' ? 'reef' : 'tide';
+      var other = D.worldToLocal(DATA, otherId, w);
+      var ok = w === c.worldDay && back.label === c.localDisplayDate;
+      record(ok);
+      document.getElementById('rt-result').innerHTML =
+        '<strong>' + c.caseId + '</strong>：本地「' + esc(c.localDisplayDate) + '」→ W-' + w +
+        '（标注 W-' + c.worldDay + '）→ 还原「' + esc(back.label) + '」 ' + mark(ok) + '<br>' +
+        '同一 W 在<strong>' + esc(DATA.calendars[otherId].name) + '</strong>显示为：「' + esc(other.label) + '」（' + D.isoDate(w, DATA) + '）';
+      renderTally();
+    });
+
+    /* 五、边缘同日 */
+    var edge = REF.edgeCases.leapSegmentAndRestSameDay;
+    var elocal = D.worldToLocal(DATA, 'reef', edge.worldDay);
+    var onDay = D.festivalsOnWorldDay(DATA, edge.worldDay).filter(function (h) { return h.calendarId === 'reef'; })
+      .map(function (h) { return h.festivalId; });
+    var edgeOk = elocal.label === edge.reefLocalDisplayDate && elocal.isIntercalarySegment === true &&
+      elocal.segmentName === edge.segmentName && elocal.segmentDay === edge.segmentDay &&
+      JSON.stringify(onDay) === JSON.stringify(edge.festivalIdsOnDay);
+    record(edgeOk);
+    document.getElementById('edge-box').innerHTML =
+      '<div class="result-box"><span class="badge badge-amber">EDGE-LEAP-REST-01 · W-' + edge.worldDay + '（' + edge.isoDate + '）</span><br>' +
+      '礁历本地：<strong class="ann-tag">' + esc(elocal.label) + '</strong>（闰段第 ' + elocal.segmentDay + ' 日，周期序日 ' + elocal.ordinalInCycle + '）<br>' +
+      '当日节庆（引擎）：<span class="mono">' + esc(onDay.join(', ')) + '</span>；人工参照：<span class="mono">' + esc(edge.festivalIdsOnDay.join(', ')) + '</span> ' + mark(edgeOk) +
+      '<div class="tiny muted" style="margin-top:6px">' + esc(edge.statement) + '</div></div>';
+
+    /* 六、单输入实验 */
+    var patch = REF.singleInputMutation.patch;
+    var moved = D.applyPatch(DATA, patch);
+    var changes = D.diffLeafChanges(DATA, moved);
+    var singleOk = changes.length === 1 && changes[0].path === 'calendars.tide.months[2].days' &&
+      changes[0].from === 24 && changes[0].to === 25;
+    record(singleOk);
+    document.getElementById('mutation-diff').innerHTML =
+      '<div class="result-box">补丁 <code>' + esc(patch.calendarId + ' :: ' + esc(patch.path) + ' : ' + patch.from + ' → ' + patch.to) + '</code><br>' +
+      '叶子差异数：<strong>' + changes.length + '</strong>；差异路径：<span class="mono">' +
+      (changes.map(function (c) { return c.path + ' (' + c.from + '→' + c.to + ')'; }).join('；') || '无') + '</span> ' + mark(singleOk) + '</div>';
+
+    var mutBody = document.querySelector('#mut-table tbody');
+    function mutRow(label, annBefore, engBefore, annAfter, engAfter, ok) {
+      record(ok);
+      mutBody.insertAdjacentHTML('beforeend',
+        '<tr><td><strong>' + esc(label) + '</strong></td>' +
+        '<td class="ann-tag">' + esc(annBefore) + '<br><span class="engine-tag tiny">引擎：' + esc(engBefore) + '</span></td>' +
+        '<td class="ann-tag">' + esc(annAfter) + '<br><span class="engine-tag tiny">引擎：' + esc(engAfter) + '</span></td>' +
+        '<td>' + mark(ok) + '</td></tr>');
+    }
+    var b = REF.singleInputMutation.before, a = REF.singleInputMutation.after;
+    var gBase = D.findOccurrence(DATA, 'tide:leap-gala#1');
+    var gMove = D.findOccurrence(moved, 'tide:leap-gala#1');
+    mutRow('潮历 C1 庆典世界日 / ISO',
+      'W-' + b.tideGalaWorldDay + ' / ' + b.tideGalaISODate,
+      'W-' + gBase.worldDay + ' / ' + gBase.isoDate,
+      'W-' + a.tideGalaWorldDay + ' / ' + a.tideGalaISODate,
+      'W-' + gMove.worldDay + ' / ' + gMove.isoDate,
+      gBase.worldDay === b.tideGalaWorldDay && gBase.isoDate === b.tideGalaISODate &&
+      gMove.worldDay === a.tideGalaWorldDay && gMove.isoDate === a.tideGalaISODate);
+    mutRow('潮历 C1 庆典显示日期（身份不变）',
+      b.tideGalaDisplayDate, gBase.localLabel, a.tideGalaDisplayDate, gMove.localLabel,
+      gBase.localLabel === b.tideGalaDisplayDate && gMove.localLabel === a.tideGalaDisplayDate &&
+      gMove.localLabel === gBase.localLabel);
+    mutRow('W-72 当天潮历日期',
+      b.tideLocalAtWorldDay72, D.worldToLocal(DATA, 'tide', 72).label,
+      a.tideLocalAtWorldDay72, D.worldToLocal(moved, 'tide', 72).label,
+      D.worldToLocal(DATA, 'tide', 72).label === b.tideLocalAtWorldDay72 &&
+      D.worldToLocal(moved, 'tide', 72).label === a.tideLocalAtWorldDay72);
+    mutRow('W-73 当天潮历日期',
+      '（原始月表）潮四月·1', D.worldToLocal(DATA, 'tide', 73).label,
+      a.tideLocalAtWorldDay73, D.worldToLocal(moved, 'tide', 73).label,
+      D.worldToLocal(DATA, 'tide', 73).label === '潮历 1年 潮四月·1' &&
+      D.worldToLocal(moved, 'tide', 73).label === a.tideLocalAtWorldDay73);
+    mutRow('星礁 C1 不受潮历调历影响',
+      'W-46 / 2026-02-16', (function () { var o = D.findOccurrence(DATA, 'reef:leap-gala#1'); return 'W-' + o.worldDay + ' / ' + o.isoDate; })(),
+      'W-46 / 2026-02-16', (function () { var o = D.findOccurrence(moved, 'reef:leap-gala#1'); return 'W-' + o.worldDay + ' / ' + o.isoDate; })(),
+      D.findOccurrence(moved, 'reef:leap-gala#1').worldDay === 46 && D.isoDate(0, moved) === '2026-01-01');
+
+    renderTally();
+  })();
+  </script>
+</body>
+</html>

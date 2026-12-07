@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>双历法海岛 · 双年历可玩关卡</title>
+  <meta name="description" content="双历法海岛：潮历与礁历共用世界钟，同名闰日庆典、固定世界时刻预约与节俗身份预约的双年历关卡与验收。">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <path d="M3 22c3-2.5 6-2.5 9 0s6 2.5 9 0 5-2 8 0" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 26c3-2.5 6-2.5 9 0s6 2.5 9 0 5-2 8 0" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+            <path d="M16 6l7 9H9l7-9z" fill="#fde68a"/>
+            <circle cx="16" cy="13" r="2.2" fill="#b45309"/>
+          </svg>
+        </div>
+        <div>
+          <h1>双历法海岛</h1>
+          <p class="brand-sub">两种地方历法 · 同一个世界钟 · 同名闰日庆典</p>
+        </div>
+      </div>
+      <div class="worldclock" id="worldclock" aria-live="polite"></div>
+      <div class="top-actions">
+        <button class="btn btn-ghost" data-act="open-report">验收报告</button>
+        <button class="btn btn-primary" data-act="nav" data-view="saves">存档 / 样档</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidenav" id="sidenav" aria-label="场景导航"></nav>
+      <main class="main">
+        <div id="view"></div>
+        <footer class="footer">
+          双历法海岛 · 纯前端小样（engine.js 与 Node/Python 断言共用同一套数据与换算）·
+          校验：<code>bash run-checks.sh</code>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <input type="file" id="save-file-input" accept="application/json,.json" hidden>
+
+  <script src="assets/engine.js"></script>
+  <script src="assets/island-data.js"></script>
+  <script src="assets/scenario.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

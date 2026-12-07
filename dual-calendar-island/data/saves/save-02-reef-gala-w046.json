@@ -1,0 +1,115 @@
+{
+  "format": "dual-calendar-island-save",
+  "formatVersion": 1,
+  "sampleId": "SAVE-02-REEF-GALA-W046",
+  "storyMoment": "星礁 · 闰段广场 · 阿礁凭节俗身份预约入场并领取 C1 周期奖励 · W-046（2026-02-16）",
+  "annotatedStoryDates": [
+    {
+      "record": "ticket.TK-FEST-02.anchor（节俗身份预约的存储形式）",
+      "storage": {
+        "kind": "festival",
+        "calendarId": "reef",
+        "festivalId": "leap-gala",
+        "occurrenceId": "reef:leap-gala#1",
+        "cycleId": "C1",
+        "resolvedWorldDay": 46,
+        "iso": "2026-02-16T00:00:00Z",
+        "localDisplayDate": "礁历 第1轮 闰段·1"
+      }
+    },
+    {
+      "record": "edge.leapSegmentAndRestSameDay",
+      "storage": { "worldDay": 47, "iso": "2026-02-17", "localDisplayDate": "礁历 第1轮 闰段·2", "festival": "休庆" }
+    }
+  ],
+  "worldDay": 46,
+  "regionId": "star-reef",
+  "indexes": {
+    "tide": { "leap-gala": { "occurrenceId": "tide:leap-gala#1", "ordinal": 1, "cycleId": "C1" } },
+    "reef": {
+      "leap-gala": { "occurrenceId": "reef:leap-gala#1", "ordinal": 1, "cycleId": "C1" },
+      "rest-jubilee": { "occurrenceId": "reef:rest-jubilee#1", "ordinal": 1 }
+    }
+  },
+  "appointment": {
+    "id": "AP-PLAYER",
+    "anchor": "festival",
+    "calendarId": "reef",
+    "festivalId": "leap-gala",
+    "occurrenceId": "reef:leap-gala#1",
+    "ordinal": 1,
+    "cycleId": "C1",
+    "createdAtWorldDay": 46,
+    "snapshotWorldDay": 46,
+    "resolvedWorldDay": 46
+  },
+  "quest": {
+    "id": "q-gala-reward",
+    "claimed": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "worldDay": 46,
+      "localLabel": "礁历 第1轮 闰段·1",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "rewardClaims": {
+    "C1": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "calendarId": "reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "regionId": "star-reef",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "tickets": {
+    "TK-TIME-01": { "status": "valid", "redeemedAt": null },
+    "TK-FEST-02": {
+      "status": "redeemed",
+      "redeemedAt": { "seq": 1, "worldDay": 46, "isoDate": "2026-02-16", "localLabel": "礁历 第1轮 闰段·1" }
+    }
+  },
+  "redemptions": [
+    {
+      "seq": 1,
+      "ticketId": "TK-FEST-02",
+      "guest": "阿礁",
+      "ticketTitle": "星礁下一次闰日庆典 · 节俗身份预约",
+      "anchorKind": "festival",
+      "venueId": "venue-reef",
+      "regionId": "star-reef",
+      "gateVenueId": "venue-reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "occurrenceId": "reef:leap-gala#1",
+      "cycleId": "C1",
+      "result": "admitted",
+      "redeemedAtISO": "2026-02-16T00:00:00Z"
+    }
+  ],
+  "events": [
+    { "seq": 1, "type": "game.start", "worldDay": 0, "message": "抵达双历法海岛" },
+    { "seq": 2, "type": "travel", "worldDay": 31, "message": "跨区前往「星礁」，世界日保持 W-31", "fromRegionId": "tide-harbor", "toRegionId": "star-reef", "localLabel": "礁历 第1轮 礁二·6" },
+    { "seq": 3, "type": "clock", "worldDay": 46, "message": "世界钟 W-31 → W-46（2026-01-31 → 2026-02-16）" },
+    { "seq": 4, "type": "appointment", "worldDay": 46, "message": "建立约会索引 → reef:leap-gala#1（礁历 第1轮 闰段·1 / W-46）" },
+    { "seq": 5, "type": "redeem", "worldDay": 46, "message": "票据 TK-FEST-02（阿礁）在 星礁 · 闰段广场 核销入场 @ 礁历 第1轮 闰段·1" },
+    { "seq": 6, "type": "reward", "worldDay": 46, "message": "领取周期奖励 C1（经 reef:leap-gala#1）" }
+  ],
+  "adjustment": null,
+  "decision": null,
+  "visitedRegions": ["tide-harbor", "star-reef"],
+  "checklist": {
+    "observeReef": true,
+    "jumpReef": true,
+    "observeTide": false,
+    "redeemedBoth": false,
+    "crossMonthReloaded": false,
+    "adjusted": false,
+    "decided": false,
+    "rewarded": true
+  }
+}

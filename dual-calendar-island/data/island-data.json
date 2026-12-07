@@ -1,0 +1,189 @@
+{
+  "projectId": "dual-calendar-island",
+  "title": "双历法海岛",
+  "subtitle": "两种地方历法 · 同一个世界钟 · 同名闰日庆典",
+  "worldClock": {
+    "epochWorldDay": 0,
+    "epochISO": "2026-01-01T00:00:00Z",
+    "dayLengthMs": 86400000,
+    "note": "世界钟只计整数世界日 W；两套地方历法都是 W 的不同换算，地方性调历只移动地方日期与节庆对应日，绝不改写系统钟。"
+  },
+  "horizon": {
+    "tideYears": 4,
+    "reefRounds": 6
+  },
+  "regions": [
+    {
+      "id": "tide-harbor",
+      "name": "潮港",
+      "tagline": "东堤商港 · 潮历",
+      "calendarId": "tide",
+      "venueId": "venue-tide",
+      "color": "#0e7490",
+      "ink": "#155e75",
+      "description": "六张固定月表各二十四日，每逢奇年在潮三月后插入一日「闰潮日」。潮港的同名闰日庆典就在这一天开幕。"
+    },
+    {
+      "id": "star-reef",
+      "name": "星礁",
+      "tagline": "碎星礁 · 短周期礁历",
+      "calendarId": "reef",
+      "venueId": "venue-reef",
+      "color": "#b45309",
+      "ink": "#92400e",
+      "description": "以「轮」为短周期，每轮三张二十日月表；每隔一轮在礁二与礁三之间插入三日「闰段」。星礁的闰日庆典在闰段首日。"
+    }
+  ],
+  "venues": [
+    {
+      "id": "venue-tide",
+      "name": "潮港 · 闰庆主会场",
+      "regionId": "tide-harbor",
+      "entrance": "东堤三号闸"
+    },
+    {
+      "id": "venue-reef",
+      "name": "星礁 · 闰段广场",
+      "regionId": "star-reef",
+      "entrance": "礁环北口"
+    }
+  ],
+  "calendars": {
+    "tide": {
+      "id": "tide",
+      "name": "潮历",
+      "cycleUnit": "年",
+      "epochWorldDay": 0,
+      "months": [
+        { "name": "潮一月", "days": 24 },
+        { "name": "潮二月", "days": 24 },
+        { "name": "潮三月", "days": 24 },
+        { "name": "潮四月", "days": 24 },
+        { "name": "潮五月", "days": 24 },
+        { "name": "潮六月", "days": 24 }
+      ],
+      "intercalary": {
+        "type": "insertAfterMonth",
+        "name": "闰潮日",
+        "days": 1,
+        "afterMonthIndex": 2,
+        "leapYears": [1, 3],
+        "note": "奇年在潮三月之后插入一个仅一日的闰段；闰潮日即潮历闰日庆典之日。"
+      }
+    },
+    "reef": {
+      "id": "reef",
+      "name": "礁历",
+      "cycleUnit": "轮",
+      "epochWorldDay": 6,
+      "months": [
+        { "name": "礁一", "days": 20 },
+        { "name": "礁二", "days": 20 },
+        { "name": "礁三", "days": 20 }
+      ],
+      "intercalary": {
+        "type": "roundSegment",
+        "name": "闰段",
+        "days": 3,
+        "insertAfterMonthIndex": 1,
+        "leapRoundIndices": [0, 2, 4],
+        "note": "第 1、3、5 轮（0 基序号 0、2、4）在礁二之后插入三日闰段；闰段首日为星礁闰日庆典。"
+      }
+    }
+  },
+  "festivals": [
+    {
+      "id": "leap-gala",
+      "name": "闰日庆典",
+      "alias": "双历闰庆",
+      "sharedName": true,
+      "description": "两种地方历法各自在本历闰日上举办的同名庆典。同一届海岛周期 C1 在两地有两个显示日期、两个世界日落点，但周期身份只有一个。",
+      "anchor": {
+        "tide": { "kind": "intercalaryFirstDay" },
+        "reef": { "kind": "intercalaryFirstDay" }
+      },
+      "islandCycles": [
+        {
+          "cycleId": "C1",
+          "order": 1,
+          "edition": "第一届 · 双历闰庆",
+          "realizations": {
+            "reef": "reef:leap-gala#1",
+            "tide": "tide:leap-gala#1"
+          }
+        },
+        {
+          "cycleId": "C2",
+          "order": 2,
+          "edition": "第二届 · 双历闰庆",
+          "realizations": {
+            "reef": "reef:leap-gala#2",
+            "tide": "tide:leap-gala#2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rest-jubilee",
+      "name": "休庆",
+      "sharedName": false,
+      "description": "星礁每轮第 42 序日的轮休庆典。平轮中它落在礁三初二；闰轮中第 42 序日落入闰段初二，形成「闰段与休庆同日」。",
+      "anchor": {
+        "reef": { "kind": "roundOrdinal", "roundOrdinalDay": 42 }
+      }
+    }
+  ],
+  "quest": {
+    "id": "q-gala-reward",
+    "name": "双历闰庆 · 周期奖励",
+    "reward": "双历徽章（按海岛周期发放，不按地区显示日期重复发放）",
+    "rule": "奖励以 islandCycleId 为唯一键；在任一地区核销同一周期后，切换到另一地区不能再次领取。"
+  },
+  "tickets": [
+    {
+      "id": "TK-TIME-01",
+      "guest": "阿岚",
+      "guestRole": "潮港来宾",
+      "regionId": "tide-harbor",
+      "venueId": "venue-tide",
+      "title": "潮港闰庆席位 · 固定世界时刻预约",
+      "anchor": {
+        "kind": "world-time",
+        "worldDay": 72,
+        "note": "预约单写死世界钟 W-072（2026-03-14），属于「保持时间」型凭证；地方调历后仍按该世界时刻入场。"
+      }
+    },
+    {
+      "id": "TK-FEST-02",
+      "guest": "阿礁",
+      "guestRole": "星礁来宾",
+      "regionId": "star-reef",
+      "venueId": "venue-reef",
+      "title": "星礁下一次闰日庆典 · 节俗身份预约",
+      "anchor": {
+        "kind": "festival",
+        "calendarId": "reef",
+        "festivalId": "leap-gala",
+        "occurrenceId": "reef:leap-gala#1",
+        "cycleId": "C1",
+        "selectedAs": "该地区下一个节日",
+        "note": "下单时只约定「星礁下一个闰日庆典」，出票时把约会索引固化到发生 reef:leap-gala#1（周期 C1）；调历移动世界日也不改身份。"
+      }
+    }
+  ],
+  "story": {
+    "opening": "双历法海岛有潮港与星礁两个地区，各用一套固定月表。岛上的「闰日庆典」在两套历法里同名，却各自落在自己的闰日。两位来宾带着两种预约到来：一张写着固定世界时刻，一张约定本地区下一个节日。跨区、调历之后，你要决定自己的约会保持时间，还是保持节俗身份。",
+    "dilemma": "历正准备把潮历潮三月从 24 日校准为 25 日——全岛只改这一处输入。潮历 C1 闰庆的本地显示日期仍是「闰潮日」，但对应世界日会从 W-072 移到 W-073。你的约会要锚在哪个层面？",
+    "keepTime": "保持时间：约会锚定出票时的世界日 W-072。调历后同一世界时刻在潮历上显示为「潮三月·25」，世界钟一分不动。",
+    "keepIdentity": "保持节俗身份：约会锚定发生 tide:leap-gala#1（周期 C1）。本地节名与周期身份不变，对应世界日随调历移到 W-073。",
+    "acceptance": [
+      "两位现场来宾分别在潮港、星礁入口成功入场。",
+      "跨月推进并读档后，票据核销结果与奖励领取标志保持不变。",
+      "闰日造成同一节名两个地方日期时，周期身份与显示日期分离；跨区不能重复领奖。",
+      "两套历法分别从同一节日跳到下一次，约会索引与任务已领取标志指向同一次发生。",
+      "世界时钟切区查看节庆，能观察到节庆对应日期；地区往返还原同一世界日。",
+      "「闰段与休庆同日」被显式断言。",
+      "仅改动潮历潮三月天数这一处输入，并排核对节庆对应日期。"
+    ]
+  }
+}

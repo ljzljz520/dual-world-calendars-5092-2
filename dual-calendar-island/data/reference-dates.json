@@ -1,0 +1,180 @@
+{
+  "referenceId": "DCI-REF-001",
+  "title": "双历法海岛 · 节庆对应日期独立参照",
+  "annotation": "人工依据 data/island-data.json 的明确固定月表逐条推算标注；tools/independent_ref.py 用独立实现复核，tests/reference.test.js 用引擎对照。",
+  "annotatedOn": "2026-12-07",
+  "worldEpochISO": "2026-01-01T00:00:00Z",
+  "worldEpochDay": 0,
+  "calendarInputs": {
+    "tide": {
+      "epochWorldDay": 0,
+      "monthLengths": [24, 24, 24, 24, 24, 24],
+      "intercalaryName": "闰潮日",
+      "intercalaryDays": 1,
+      "intercalaryAfterMonthIndex": 2,
+      "leapYears": [1, 3]
+    },
+    "reef": {
+      "epochWorldDay": 6,
+      "baseMonthLengths": [20, 20, 20],
+      "leapSegmentName": "闰段",
+      "leapSegmentDays": 3,
+      "leapSegmentInsertAfterMonthIndex": 1,
+      "leapRoundIndices0Based": [0, 2, 4],
+      "restJubileeRoundOrdinalDay": 42
+    }
+  },
+  "isoByWorldDay": {
+    "0": "2026-01-01",
+    "46": "2026-02-16",
+    "47": "2026-02-17",
+    "58": "2026-02-28",
+    "59": "2026-03-01",
+    "71": "2026-03-13",
+    "72": "2026-03-14",
+    "73": "2026-03-15",
+    "110": "2026-04-21",
+    "169": "2026-06-19",
+    "361": "2026-12-28"
+  },
+  "festivalCorrespondence": [
+    {
+      "cycleId": "C1",
+      "festivalId": "leap-gala",
+      "festivalName": "闰日庆典",
+      "edition": "第一届 · 双历闰庆",
+      "twoLocalDates": [
+        { "calendarId": "reef", "occurrenceId": "reef:leap-gala#1", "localDisplayDate": "礁历 第1轮 闰段·1", "worldDay": 46, "isoDate": "2026-02-16" },
+        { "calendarId": "tide", "occurrenceId": "tide:leap-gala#1", "localDisplayDate": "潮历 1年 闰潮日", "worldDay": 72, "isoDate": "2026-03-14" }
+      ]
+    },
+    {
+      "cycleId": "C2",
+      "festivalId": "leap-gala",
+      "festivalName": "闰日庆典",
+      "edition": "第二届 · 双历闰庆",
+      "twoLocalDates": [
+        { "calendarId": "reef", "occurrenceId": "reef:leap-gala#2", "localDisplayDate": "礁历 第3轮 闰段·1", "worldDay": 169, "isoDate": "2026-06-19" },
+        { "calendarId": "tide", "occurrenceId": "tide:leap-gala#2", "localDisplayDate": "潮历 3年 闰潮日", "worldDay": 361, "isoDate": "2026-12-28" }
+      ]
+    }
+  ],
+  "shortCycleTwoRounds": [
+    {
+      "roundNumber": 1,
+      "roundKind": "leap",
+      "roundStartWorldDay": 6,
+      "roundLengthDays": 63,
+      "segments": ["礁一(20)", "礁二(20)", "闰段(3)", "礁三(20)"],
+      "festivals": [
+        { "festivalId": "leap-gala", "name": "闰日庆典", "localDisplayDate": "礁历 第1轮 闰段·1", "ordinalInRound": 41, "worldDay": 46, "isoDate": "2026-02-16" },
+        { "festivalId": "rest-jubilee", "name": "休庆", "localDisplayDate": "礁历 第1轮 闰段·2", "ordinalInRound": 42, "worldDay": 47, "isoDate": "2026-02-17", "annotation": "第42序日在闰轮中落入闰段第2日" }
+      ]
+    },
+    {
+      "roundNumber": 2,
+      "roundKind": "normal",
+      "roundStartWorldDay": 69,
+      "roundLengthDays": 60,
+      "segments": ["礁一(20)", "礁二(20)", "礁三(20)"],
+      "festivals": [
+        { "festivalId": "rest-jubilee", "name": "休庆", "localDisplayDate": "礁历 第2轮 礁三·2", "ordinalInRound": 42, "worldDay": 110, "isoDate": "2026-04-21", "annotation": "平轮第42序日落在礁三第2日" }
+      ]
+    }
+  ],
+  "edgeCases": {
+    "leapSegmentAndRestSameDay": {
+      "testId": "EDGE-LEAP-REST-01",
+      "worldDay": 47,
+      "isoDate": "2026-02-17",
+      "reefLocalDisplayDate": "礁历 第1轮 闰段·2",
+      "isLeapSegment": true,
+      "segmentName": "闰段",
+      "segmentDay": 2,
+      "festivalIdsOnDay": ["rest-jubilee"],
+      "statement": "闰段（三日段）的第2日与休庆同日；两个事件身份不同，只共享同一世界日与本地日期。"
+    },
+    "sameNameTwoLocalDates": {
+      "testId": "EDGE-NAME-2DATES-01",
+      "festivalName": "闰日庆典",
+      "cycleId": "C1",
+      "rule": "同名节在两套历法的闰日各有一个显示日期；周期身份 C1 唯一，显示日期随地区而变。"
+    }
+  },
+  "reverseLookup": {
+    "caseId": "RL-01",
+    "description": "手列短周期地区两轮节庆后，用潮港地区的一个时刻反向查回星礁原日期。",
+    "fromCalendar": "tide",
+    "fromLocalDisplayDate": "潮历 1年 潮二月·23",
+    "fromLocalRef": { "cycle": 1, "segment": "潮二月", "day": 23 },
+    "worldDay": 46,
+    "isoDate": "2026-02-16",
+    "toCalendar": "reef",
+    "toLocalDisplayDate": "礁历 第1轮 闰段·1",
+    "toLocalRef": { "cycle": 1, "segment": "闰段", "day": 1 },
+    "roundTripBack": {
+      "calendarId": "tide",
+      "localDisplayDate": "潮历 1年 潮二月·23",
+      "worldDay": 46
+    }
+  },
+  "roundTripCases": [
+    { "caseId": "RT-01", "calendarId": "tide", "localRef": { "cycle": 1, "segment": "潮二月", "day": 23 }, "localDisplayDate": "潮历 1年 潮二月·23", "worldDay": 46 },
+    { "caseId": "RT-02", "calendarId": "reef", "localRef": { "cycle": 1, "segment": "闰段", "day": 2 }, "localDisplayDate": "礁历 第1轮 闰段·2", "worldDay": 47 },
+    { "caseId": "RT-03", "calendarId": "tide", "localRef": { "cycle": 1, "segment": "闰潮日", "day": 1 }, "localDisplayDate": "潮历 1年 闰潮日", "worldDay": 72 },
+    { "caseId": "RT-04", "calendarId": "reef", "localRef": { "cycle": 2, "segment": "礁三", "day": 2 }, "localDisplayDate": "礁历 第2轮 礁三·2", "worldDay": 110 },
+    { "caseId": "RT-05", "calendarId": "reef", "localRef": { "cycle": 3, "segment": "闰段", "day": 1 }, "localDisplayDate": "礁历 第3轮 闰段·1", "worldDay": 169 },
+    { "caseId": "RT-06", "calendarId": "tide", "localRef": { "cycle": 3, "segment": "闰潮日", "day": 1 }, "localDisplayDate": "潮历 3年 闰潮日", "worldDay": 361 }
+  ],
+  "singleInputMutation": {
+    "experimentId": "MUT-ONE-INPUT-01",
+    "rule": "只改双历法海岛的一处输入：潮历固定月表中潮三月天数 24 -> 25；除此之外任何数据不动。",
+    "patch": { "calendarId": "tide", "path": "months.2.days", "from": 24, "to": 25 },
+    "before": {
+      "tideGalaC1OccurrenceId": "tide:leap-gala#1",
+      "tideGalaDisplayDate": "潮历 1年 闰潮日",
+      "tideGalaWorldDay": 72,
+      "tideGalaISODate": "2026-03-14",
+      "tideLocalAtWorldDay72": "潮历 1年 闰潮日",
+      "tideLocalAtWorldDay71": "潮历 1年 潮三月·24"
+    },
+    "after": {
+      "tideGalaC1OccurrenceId": "tide:leap-gala#1",
+      "tideGalaDisplayDate": "潮历 1年 闰潮日",
+      "tideGalaWorldDay": 73,
+      "tideGalaISODate": "2026-03-15",
+      "tideLocalAtWorldDay72": "潮历 1年 潮三月·25",
+      "tideLocalAtWorldDay73": "潮历 1年 闰潮日"
+    },
+    "unchanged": {
+      "worldEpochDay": 0,
+      "reefGalaC1WorldDay": 46,
+      "reefRestRound1WorldDay": 47,
+      "systemClockStatement": "世界钟仍按 W 单调递增；地方例外只移动节庆对应的世界日，不改系统钟。"
+    },
+    "policyResolution": {
+      "keepTime": {
+        "appointmentKind": "world-time",
+        "anchorWorldDay": 72,
+        "resolvedWorldDayAfterPatch": 72,
+        "localDisplayAtAnchorAfterPatch": "潮历 1年 潮三月·25",
+        "meaning": "保持时间：预约仍在 W-072，地方显示日期随调历改变。"
+      },
+      "keepIdentity": {
+        "appointmentKind": "festival",
+        "occurrenceId": "tide:leap-gala#1",
+        "cycleId": "C1",
+        "resolvedWorldDayBeforePatch": 72,
+        "resolvedWorldDayAfterPatch": 73,
+        "displayDateUnchanged": "潮历 1年 闰潮日",
+        "meaning": "保持节俗身份：约会仍指向同一发生，对应世界日随地方历法移动。"
+      }
+    }
+  },
+  "ticketExpectations": {
+    "TK-TIME-01": { "guest": "阿岚", "venueId": "venue-tide", "anchorKind": "world-time", "worldDay": 72, "isoDate": "2026-03-14", "localLabelAtRedeem": "潮历 1年 闰潮日", "expected": "admitted" },
+    "TK-FEST-02": { "guest": "阿礁", "venueId": "venue-reef", "anchorKind": "festival", "occurrenceId": "reef:leap-gala#1", "cycleId": "C1", "worldDay": 46, "isoDate": "2026-02-16", "localLabelAtRedeem": "礁历 第1轮 闰段·1", "expected": "admitted" },
+    "crossMonthBoundary": { "fromWorldDay": 58, "fromISODate": "2026-02-28", "toWorldDay": 59, "toISODate": "2026-03-01" }
+  },
+  "expectedInvariant": "地区往返可还原同一世界日：任一地区本地日期 -> W -> 另一地区本地日期 -> W，W 不变。"
+}
