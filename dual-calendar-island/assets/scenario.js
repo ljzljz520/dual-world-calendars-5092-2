@@ -404,6 +404,166 @@
       return assert(true, '时间票 TK-TIME-01 在 W72 照常入场（地方标签已变）；礁历身份票 W46 不受潮历调历影响');
     });
 
+    /* 21. 剧团接续：同名节场次链与角色（开幕/补场/续场） */
+    check('troupe-act-timeline', '曲目接续：同名节场次链与开幕/补场/续场角色', function () {
+      const TR = REF.troupeRepertoire;
+      const acts = D.sameNameActs(DATA, TR.festivalId);
+      if (acts.length !== TR.actTimeline.length) throw new Error('场次数量不符：' + acts.length);
+      TR.actTimeline.forEach(function (exp) {
+        const got = acts.filter(function (a) { return a.occurrenceId === exp.occurrenceId; })[0];
+        if (!got) throw new Error('缺少场次 ' + exp.occurrenceId);
+        if (got.worldDay !== exp.worldDay || got.role !== exp.role || got.localLabel !== exp.localDisplayDate) {
+          throw new Error(exp.occurrenceId + ' 不符：' + JSON.stringify({ w: got.worldDay, role: got.role }));
+        }
+      });
+      return assert(true, '五场按 W 排序：reef#1 开幕 → tide#1 补场 → reef#2 开幕 → reef#3 续场 → tide#2 补场');
+    });
+
+    /* 22. 未核销票根不能作为到场凭据 */
+    check('troupe-stub-evidence', '曲目接续：未核销票根不证明任何到场', function () {
+      const s = freshState();
+      const r = D.continueRepertoire(s, DATA, 'TK-FEST-02', 'leap-gala');
+      if (r.ok || r.code !== 'stub_not_redeemed') throw new Error('未核销票根应被拒绝：' + r.code);
+      return assert(true, '无核销记录时返回 stub_not_redeemed，不产生接续案件');
+    });
+
+    /* 23. 凭一张票根恢复下一幕与未定场（含返程冲突） */
+    check('troupe-continue-next', '曲目接续：一张票根恢复下一幕与未定场', function () {
+      const s = freshState();
+      D.travel(s, DATA, 'star-reef');
+      D.setWorldDay(s, DATA, 46);
+      D.redeemTicket(s, DATA, 'TK-FEST-02', 'venue-reef');
+      const out = D.continueRepertoire(s, DATA, 'TK-FEST-02', 'leap-gala');
+      if (!out.ok) throw new Error(out.message);
+      const c = out.caseRecord;
+      if (c.evidenced.occurrenceId !== 'reef:leap-gala#1' || c.evidenced.role !== 'opening') {
+        throw new Error('凭据场次/角色错误：' + JSON.stringify(c.evidenced));
+      }
+      if (!c.nextAct || c.nextAct.occurrenceId !== 'reef:leap-gala#2' ||
+          c.nextAct.returnConflict !== true || c.nextAct.bookable !== false) {
+        throw new Error('下一幕或返程判定错误：' + JSON.stringify(c.nextAct));
+      }
+      const exp = REF.troupeRepertoire.continuationCases.filter(function (x) {
+        return x.caseId === 'CONT-TK-FEST-02-BASE';
+      })[0];
+      const ids = c.undecidedActs.map(function (a) { return a.occurrenceId; });
+      if (JSON.stringify(ids) !== JSON.stringify(exp.undecidedOccurrenceIds)) {
+        throw new Error('未定场不符：' + ids.join(','));
+      }
+      return assert(true, '阿礁 reef#1（开幕）→ 下一幕 reef#2@W169 晚于返程 W72 不可接演；未定场 3 场');
+    });
+
+    /* 24. 票根只证明一次到场：同名补场不推断到场 */
+    check('troupe-single-attendance', '曲目接续：同名补场不得推断为演员到场', function () {
+      const s = freshState();
+      D.travel(s, DATA, 'star-reef');
+      D.setWorldDay(s, DATA, 46);
+      D.redeemTicket(s, DATA, 'TK-FEST-02', 'venue-reef');
+      const c = D.continueRepertoire(s, DATA, 'TK-FEST-02', 'leap-gala').caseRecord;
+      if (c.sameNameCounterpart.occurrenceId !== 'tide:leap-gala#1' ||
+          c.sameNameCounterpart.attendanceInferred !== false) {
+        throw new Error('补场到场推断错误：' + JSON.stringify(c.sameNameCounterpart));
+      }
+      if (s.redemptions.length !== 1 || s.redemptions[0].occurrenceId !== 'reef:leap-gala#1') {
+        throw new Error('台账应只有一次到场');
+      }
+      if (c.undecidedActs.some(function (a) { return a.attendanceInferred; })) {
+        throw new Error('未定场不得带到场标记');
+      }
+      return assert(true, '同名补场 tide#1 仅作来路核对，attendanceInferred 恒为 false，台账仍只 1 条');
+    });
+
+    /* 25. 可回走的地图：同名补场来路核对，往返还原同一世界日 */
+    check('troupe-makeup-path', '曲目接续：同名补场来路改变且地图往返还原', function () {
+      const mp = REF.troupeRepertoire.makeupPathCheck;
+      const r = D.checkMakeupPath(DATA, mp.fromOccurrenceId, mp.toOccurrenceId);
+      if (!r.pathChanged || !r.roundTripRestored ||
+          r.roundTrip.worldDay !== mp.roundTripWorldDay ||
+          r.roundTrip.localLabel !== mp.roundTripLocalDisplayDate) {
+        throw new Error('补场来路/往返核对失败：' + JSON.stringify(r));
+      }
+      return assert(true, 'W46 礁历闰段·1 与 W72 潮历闰潮日来路不同；走回 W46 仍还原同一世界日与本地标签');
+    });
+
+    /* 26. 同名场次整体顺延：调历后潮历后移、礁历不变、返程冲突仍在 */
+    check('troupe-postpone-conflict', '曲目接续：同名节顺延后的返程冲突', function () {
+      const s = freshState();
+      D.travel(s, DATA, 'star-reef');
+      D.setWorldDay(s, DATA, 46);
+      D.redeemTicket(s, DATA, 'TK-FEST-02', 'venue-reef');
+      D.applyAdjustment(s, DATA, PATCH);
+      const moved = D.activeData(DATA, s);
+      const exp = REF.troupeRepertoire.continuationCases.filter(function (x) {
+        return x.caseId === 'CONT-TK-FEST-02-PATCHED';
+      })[0];
+      exp.postponedOccurrences.forEach(function (p) {
+        const occ = D.findOccurrence(moved, p.occurrenceId);
+        if (occ.worldDay !== p.worldDayAfter || occ.localLabel !== p.displayDateAfter) {
+          throw new Error(p.occurrenceId + ' 顺延不符：W' + occ.worldDay);
+        }
+      });
+      if (D.findOccurrence(moved, 'reef:leap-gala#1').worldDay !== 46) throw new Error('礁历坐标被误移');
+      const c = D.continueRepertoire(s, DATA, 'TK-FEST-02', 'leap-gala').caseRecord;
+      if (c.caseId !== 'CONT-TK-FEST-02-PATCHED' || c.nextAct.returnConflict !== true) {
+        throw new Error('顺延接续案件错误：' + c.caseId);
+      }
+      return assert(true, '潮历两场 W72→W73、W361→W364；礁历身份票 W46 不变；reef#2 仍晚于返程 W72');
+    });
+
+    /* 27. 走回同一地点换钟重试：幂等不漂移 */
+    check('troupe-retry-idempotent', '曲目接续：回同一地点换钟重试结果幂等', function () {
+      const s = freshState();
+      D.travel(s, DATA, 'star-reef');
+      D.setWorldDay(s, DATA, 46);
+      D.redeemTicket(s, DATA, 'TK-FEST-02', 'venue-reef');
+      const first = D.continueRepertoire(s, DATA, 'TK-FEST-02', 'leap-gala').caseRecord;
+      D.setWorldDay(s, DATA, 60);
+      D.setWorldDay(s, DATA, 46);
+      const retry = D.retryRepertoire(s, DATA, first.caseId);
+      if (!retry.ok || retry.retries !== 1) throw new Error('重试失败：' + retry.message);
+      if (s.troupe.cases.length !== 1 ||
+          s.troupe.cases[0].nextAct.occurrenceId !== first.nextAct.occurrenceId) {
+        throw new Error('重试后案件漂移');
+      }
+      return assert(true, '换钟重算与原案件完全一致，案件仍只 1 份、重试计数 +1');
+    });
+
+    /* 28. 两代格式：v1 旧档可证明部分续办，保存后新版重读并对上版本 */
+    check('troupe-save-migration', '曲目接续：两代格式同件样品的迁移与版本戳', function () {
+      const M = REF.troupeRepertoire.saveMigration;
+      const bundle = DATA.sampleSaves.filter(function (b) {
+        return b.file === M.legacySampleFile;
+      })[0];
+      if (!bundle) throw new Error('缺少旧版样品 ' + M.legacySampleFile);
+      const v1 = bundle.state;
+      if (v1.formatVersion !== 1 || v1.troupe !== undefined) throw new Error('样品并非 v1 旧档');
+      const migrated = D.hydrateState(v1, DATA);
+      if (migrated.formatVersion !== 2 || migrated.migratedFromVersion !== 1) {
+        throw new Error('迁移版本戳错误：v=' + migrated.formatVersion + ' from=' + migrated.migratedFromVersion);
+      }
+      if (migrated.troupe.cases.length !== 0) throw new Error('旧档不得凭空补造接续案件');
+      if (migrated.redemptions.length !== v1.redemptions.length ||
+          migrated.rewardClaims.C1.occurrenceId !== 'reef:leap-gala#1') {
+        throw new Error('旧字段可证明部分丢失');
+      }
+      const reopened = D.hydrateState(D.serializeState(migrated), DATA);
+      if (reopened.formatVersion !== 2 || reopened.migratedFromVersion !== 1 ||
+          reopened.worldDay !== migrated.worldDay) {
+        throw new Error('新版重读版本/内容不稳定');
+      }
+      const v2bundle = DATA.sampleSaves.filter(function (b) {
+        return b.file === REF.troupeRepertoire.v2HandoffSample.file;
+      })[0];
+      const v2 = D.hydrateState(v2bundle.state, DATA);
+      const handoff = v2.troupe.cases[0];
+      if (v2.formatVersion !== 2 || v2.migratedFromVersion !== null ||
+          handoff.evidenced.occurrenceId !== 'reef:leap-gala#1' ||
+          handoff.nextAct.guest !== '阿礁' || handoff.nextAct.occurrenceId !== 'reef:leap-gala#2') {
+        throw new Error('v2 接手样档的下一幕到场演员查验失败');
+      }
+      return assert(true, 'v1 样品迁移为 v2（migratedFromVersion=1，新字段留空）；保存后新版重读稳定；v2 开幕样档下一幕演员=阿礁');
+    });
+
     const okCount = checks.filter(function (c) { return c.ok; }).length;
     return {
       ok: okCount === checks.length,

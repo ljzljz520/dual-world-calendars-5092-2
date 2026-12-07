@@ -147,6 +147,7 @@
       "regionId": "tide-harbor",
       "venueId": "venue-tide",
       "title": "潮港闰庆席位 · 固定世界时刻预约",
+      "returnByWorldDay": 180,
       "anchor": {
         "kind": "world-time",
         "worldDay": 72,
@@ -160,6 +161,7 @@
       "regionId": "star-reef",
       "venueId": "venue-reef",
       "title": "星礁下一次闰日庆典 · 节俗身份预约",
+      "returnByWorldDay": 72,
       "anchor": {
         "kind": "festival",
         "calendarId": "reef",
@@ -171,6 +173,19 @@
       }
     }
   ],
+  "troupe": {
+    "featureId": "repertoire-continuation",
+    "name": "节期剧团的曲目接续",
+    "festivalId": "leap-gala",
+    "playbill": {
+      "note": "旧戏单只写节名「闰日庆典」，不写地区与届次；跨历换算后同名节可能是某地某届的开幕节，也可能是同周期另一地的补场。",
+      "openingRule": "同一海岛周期内世界时刻最早的一次同名实现为该周期的开幕节；其后另一历法的同名实现为补场；不在任何海岛周期内的后续同名实现为续场。",
+      "makeupRule": "补场与开幕节共享同一个 islandCycle 周期身份，但落在不同世界日与不同本地日期；身份不合并、到场不互通。"
+    },
+    "stubRule": "一张票根只证明其对应那一次发生的到场（以核销台账为唯一凭据），不得据此推断演员也参加了同名补场或下一幕。",
+    "returnRule": "每位演员持有的返程截止（returnByWorldDay）以世界钟计；可接演下一幕若晚于返程日则标记 return_conflict。若同名场次全部往后顺延，可能把原本可赶的下一幕挤出返程。",
+    "undecidedRule": "该演员没有任何票根或约会凭据的同名场次记为未定场，等待接续排期；不得凭空登记到场。"
+  },
   "story": {
     "opening": "双历法海岛有潮港与星礁两个地区，各用一套固定月表。岛上的「闰日庆典」在两套历法里同名，却各自落在自己的闰日。两位来宾带着两种预约到来：一张写着固定世界时刻，一张约定本地区下一个节日。跨区、调历之后，你要决定自己的约会保持时间，还是保持节俗身份。",
     "dilemma": "历正准备把潮历潮三月从 24 日校准为 25 日——全岛只改这一处输入。潮历 C1 闰庆的本地显示日期仍是「闰潮日」，但对应世界日会从 W-072 移到 W-073。你的约会要锚在哪个层面？",

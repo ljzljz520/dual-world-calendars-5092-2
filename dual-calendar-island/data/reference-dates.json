@@ -8,19 +8,37 @@
   "calendarInputs": {
     "tide": {
       "epochWorldDay": 0,
-      "monthLengths": [24, 24, 24, 24, 24, 24],
+      "monthLengths": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
       "intercalaryName": "闰潮日",
       "intercalaryDays": 1,
       "intercalaryAfterMonthIndex": 2,
-      "leapYears": [1, 3]
+      "leapYears": [
+        1,
+        3
+      ]
     },
     "reef": {
       "epochWorldDay": 6,
-      "baseMonthLengths": [20, 20, 20],
+      "baseMonthLengths": [
+        20,
+        20,
+        20
+      ],
       "leapSegmentName": "闰段",
       "leapSegmentDays": 3,
       "leapSegmentInsertAfterMonthIndex": 1,
-      "leapRoundIndices0Based": [0, 2, 4],
+      "leapRoundIndices0Based": [
+        0,
+        2,
+        4
+      ],
       "restJubileeRoundOrdinalDay": 42
     }
   },
@@ -44,8 +62,20 @@
       "festivalName": "闰日庆典",
       "edition": "第一届 · 双历闰庆",
       "twoLocalDates": [
-        { "calendarId": "reef", "occurrenceId": "reef:leap-gala#1", "localDisplayDate": "礁历 第1轮 闰段·1", "worldDay": 46, "isoDate": "2026-02-16" },
-        { "calendarId": "tide", "occurrenceId": "tide:leap-gala#1", "localDisplayDate": "潮历 1年 闰潮日", "worldDay": 72, "isoDate": "2026-03-14" }
+        {
+          "calendarId": "reef",
+          "occurrenceId": "reef:leap-gala#1",
+          "localDisplayDate": "礁历 第1轮 闰段·1",
+          "worldDay": 46,
+          "isoDate": "2026-02-16"
+        },
+        {
+          "calendarId": "tide",
+          "occurrenceId": "tide:leap-gala#1",
+          "localDisplayDate": "潮历 1年 闰潮日",
+          "worldDay": 72,
+          "isoDate": "2026-03-14"
+        }
       ]
     },
     {
@@ -54,8 +84,20 @@
       "festivalName": "闰日庆典",
       "edition": "第二届 · 双历闰庆",
       "twoLocalDates": [
-        { "calendarId": "reef", "occurrenceId": "reef:leap-gala#2", "localDisplayDate": "礁历 第3轮 闰段·1", "worldDay": 169, "isoDate": "2026-06-19" },
-        { "calendarId": "tide", "occurrenceId": "tide:leap-gala#2", "localDisplayDate": "潮历 3年 闰潮日", "worldDay": 361, "isoDate": "2026-12-28" }
+        {
+          "calendarId": "reef",
+          "occurrenceId": "reef:leap-gala#2",
+          "localDisplayDate": "礁历 第3轮 闰段·1",
+          "worldDay": 169,
+          "isoDate": "2026-06-19"
+        },
+        {
+          "calendarId": "tide",
+          "occurrenceId": "tide:leap-gala#2",
+          "localDisplayDate": "潮历 3年 闰潮日",
+          "worldDay": 361,
+          "isoDate": "2026-12-28"
+        }
       ]
     }
   ],
@@ -65,10 +107,30 @@
       "roundKind": "leap",
       "roundStartWorldDay": 6,
       "roundLengthDays": 63,
-      "segments": ["礁一(20)", "礁二(20)", "闰段(3)", "礁三(20)"],
+      "segments": [
+        "礁一(20)",
+        "礁二(20)",
+        "闰段(3)",
+        "礁三(20)"
+      ],
       "festivals": [
-        { "festivalId": "leap-gala", "name": "闰日庆典", "localDisplayDate": "礁历 第1轮 闰段·1", "ordinalInRound": 41, "worldDay": 46, "isoDate": "2026-02-16" },
-        { "festivalId": "rest-jubilee", "name": "休庆", "localDisplayDate": "礁历 第1轮 闰段·2", "ordinalInRound": 42, "worldDay": 47, "isoDate": "2026-02-17", "annotation": "第42序日在闰轮中落入闰段第2日" }
+        {
+          "festivalId": "leap-gala",
+          "name": "闰日庆典",
+          "localDisplayDate": "礁历 第1轮 闰段·1",
+          "ordinalInRound": 41,
+          "worldDay": 46,
+          "isoDate": "2026-02-16"
+        },
+        {
+          "festivalId": "rest-jubilee",
+          "name": "休庆",
+          "localDisplayDate": "礁历 第1轮 闰段·2",
+          "ordinalInRound": 42,
+          "worldDay": 47,
+          "isoDate": "2026-02-17",
+          "annotation": "第42序日在闰轮中落入闰段第2日"
+        }
       ]
     },
     {
@@ -76,9 +138,21 @@
       "roundKind": "normal",
       "roundStartWorldDay": 69,
       "roundLengthDays": 60,
-      "segments": ["礁一(20)", "礁二(20)", "礁三(20)"],
+      "segments": [
+        "礁一(20)",
+        "礁二(20)",
+        "礁三(20)"
+      ],
       "festivals": [
-        { "festivalId": "rest-jubilee", "name": "休庆", "localDisplayDate": "礁历 第2轮 礁三·2", "ordinalInRound": 42, "worldDay": 110, "isoDate": "2026-04-21", "annotation": "平轮第42序日落在礁三第2日" }
+        {
+          "festivalId": "rest-jubilee",
+          "name": "休庆",
+          "localDisplayDate": "礁历 第2轮 礁三·2",
+          "ordinalInRound": 42,
+          "worldDay": 110,
+          "isoDate": "2026-04-21",
+          "annotation": "平轮第42序日落在礁三第2日"
+        }
       ]
     }
   ],
@@ -91,7 +165,9 @@
       "isLeapSegment": true,
       "segmentName": "闰段",
       "segmentDay": 2,
-      "festivalIdsOnDay": ["rest-jubilee"],
+      "festivalIdsOnDay": [
+        "rest-jubilee"
+      ],
       "statement": "闰段（三日段）的第2日与休庆同日；两个事件身份不同，只共享同一世界日与本地日期。"
     },
     "sameNameTwoLocalDates": {
@@ -106,12 +182,20 @@
     "description": "手列短周期地区两轮节庆后，用潮港地区的一个时刻反向查回星礁原日期。",
     "fromCalendar": "tide",
     "fromLocalDisplayDate": "潮历 1年 潮二月·23",
-    "fromLocalRef": { "cycle": 1, "segment": "潮二月", "day": 23 },
+    "fromLocalRef": {
+      "cycle": 1,
+      "segment": "潮二月",
+      "day": 23
+    },
     "worldDay": 46,
     "isoDate": "2026-02-16",
     "toCalendar": "reef",
     "toLocalDisplayDate": "礁历 第1轮 闰段·1",
-    "toLocalRef": { "cycle": 1, "segment": "闰段", "day": 1 },
+    "toLocalRef": {
+      "cycle": 1,
+      "segment": "闰段",
+      "day": 1
+    },
     "roundTripBack": {
       "calendarId": "tide",
       "localDisplayDate": "潮历 1年 潮二月·23",
@@ -119,17 +203,82 @@
     }
   },
   "roundTripCases": [
-    { "caseId": "RT-01", "calendarId": "tide", "localRef": { "cycle": 1, "segment": "潮二月", "day": 23 }, "localDisplayDate": "潮历 1年 潮二月·23", "worldDay": 46 },
-    { "caseId": "RT-02", "calendarId": "reef", "localRef": { "cycle": 1, "segment": "闰段", "day": 2 }, "localDisplayDate": "礁历 第1轮 闰段·2", "worldDay": 47 },
-    { "caseId": "RT-03", "calendarId": "tide", "localRef": { "cycle": 1, "segment": "闰潮日", "day": 1 }, "localDisplayDate": "潮历 1年 闰潮日", "worldDay": 72 },
-    { "caseId": "RT-04", "calendarId": "reef", "localRef": { "cycle": 2, "segment": "礁三", "day": 2 }, "localDisplayDate": "礁历 第2轮 礁三·2", "worldDay": 110 },
-    { "caseId": "RT-05", "calendarId": "reef", "localRef": { "cycle": 3, "segment": "闰段", "day": 1 }, "localDisplayDate": "礁历 第3轮 闰段·1", "worldDay": 169 },
-    { "caseId": "RT-06", "calendarId": "tide", "localRef": { "cycle": 3, "segment": "闰潮日", "day": 1 }, "localDisplayDate": "潮历 3年 闰潮日", "worldDay": 361 }
+    {
+      "caseId": "RT-01",
+      "calendarId": "tide",
+      "localRef": {
+        "cycle": 1,
+        "segment": "潮二月",
+        "day": 23
+      },
+      "localDisplayDate": "潮历 1年 潮二月·23",
+      "worldDay": 46
+    },
+    {
+      "caseId": "RT-02",
+      "calendarId": "reef",
+      "localRef": {
+        "cycle": 1,
+        "segment": "闰段",
+        "day": 2
+      },
+      "localDisplayDate": "礁历 第1轮 闰段·2",
+      "worldDay": 47
+    },
+    {
+      "caseId": "RT-03",
+      "calendarId": "tide",
+      "localRef": {
+        "cycle": 1,
+        "segment": "闰潮日",
+        "day": 1
+      },
+      "localDisplayDate": "潮历 1年 闰潮日",
+      "worldDay": 72
+    },
+    {
+      "caseId": "RT-04",
+      "calendarId": "reef",
+      "localRef": {
+        "cycle": 2,
+        "segment": "礁三",
+        "day": 2
+      },
+      "localDisplayDate": "礁历 第2轮 礁三·2",
+      "worldDay": 110
+    },
+    {
+      "caseId": "RT-05",
+      "calendarId": "reef",
+      "localRef": {
+        "cycle": 3,
+        "segment": "闰段",
+        "day": 1
+      },
+      "localDisplayDate": "礁历 第3轮 闰段·1",
+      "worldDay": 169
+    },
+    {
+      "caseId": "RT-06",
+      "calendarId": "tide",
+      "localRef": {
+        "cycle": 3,
+        "segment": "闰潮日",
+        "day": 1
+      },
+      "localDisplayDate": "潮历 3年 闰潮日",
+      "worldDay": 361
+    }
   ],
   "singleInputMutation": {
     "experimentId": "MUT-ONE-INPUT-01",
     "rule": "只改双历法海岛的一处输入：潮历固定月表中潮三月天数 24 -> 25；除此之外任何数据不动。",
-    "patch": { "calendarId": "tide", "path": "months.2.days", "from": 24, "to": 25 },
+    "patch": {
+      "calendarId": "tide",
+      "path": "months.2.days",
+      "from": 24,
+      "to": 25
+    },
     "before": {
       "tideGalaC1OccurrenceId": "tide:leap-gala#1",
       "tideGalaDisplayDate": "潮历 1年 闰潮日",
@@ -172,9 +321,231 @@
     }
   },
   "ticketExpectations": {
-    "TK-TIME-01": { "guest": "阿岚", "venueId": "venue-tide", "anchorKind": "world-time", "worldDay": 72, "isoDate": "2026-03-14", "localLabelAtRedeem": "潮历 1年 闰潮日", "expected": "admitted" },
-    "TK-FEST-02": { "guest": "阿礁", "venueId": "venue-reef", "anchorKind": "festival", "occurrenceId": "reef:leap-gala#1", "cycleId": "C1", "worldDay": 46, "isoDate": "2026-02-16", "localLabelAtRedeem": "礁历 第1轮 闰段·1", "expected": "admitted" },
-    "crossMonthBoundary": { "fromWorldDay": 58, "fromISODate": "2026-02-28", "toWorldDay": 59, "toISODate": "2026-03-01" }
+    "TK-TIME-01": {
+      "guest": "阿岚",
+      "venueId": "venue-tide",
+      "anchorKind": "world-time",
+      "worldDay": 72,
+      "isoDate": "2026-03-14",
+      "localLabelAtRedeem": "潮历 1年 闰潮日",
+      "expected": "admitted",
+      "returnByWorldDay": 180
+    },
+    "TK-FEST-02": {
+      "guest": "阿礁",
+      "venueId": "venue-reef",
+      "anchorKind": "festival",
+      "occurrenceId": "reef:leap-gala#1",
+      "cycleId": "C1",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabelAtRedeem": "礁历 第1轮 闰段·1",
+      "expected": "admitted",
+      "returnByWorldDay": 72
+    },
+    "crossMonthBoundary": {
+      "fromWorldDay": 58,
+      "fromISODate": "2026-02-28",
+      "toWorldDay": 59,
+      "toISODate": "2026-03-01"
+    }
+  },
+  "troupeRepertoire": {
+    "featureId": "repertoire-continuation",
+    "title": "节期剧团的曲目接续 · 人工参照",
+    "festivalId": "leap-gala",
+    "actTimeline": [
+      {
+        "order": 1,
+        "occurrenceId": "reef:leap-gala#1",
+        "calendarId": "reef",
+        "worldDay": 46,
+        "isoDate": "2026-02-16",
+        "localDisplayDate": "礁历 第1轮 闰段·1",
+        "cycleId": "C1",
+        "role": "opening"
+      },
+      {
+        "order": 2,
+        "occurrenceId": "tide:leap-gala#1",
+        "calendarId": "tide",
+        "worldDay": 72,
+        "isoDate": "2026-03-14",
+        "localDisplayDate": "潮历 1年 闰潮日",
+        "cycleId": "C1",
+        "role": "makeup"
+      },
+      {
+        "order": 3,
+        "occurrenceId": "reef:leap-gala#2",
+        "calendarId": "reef",
+        "worldDay": 169,
+        "isoDate": "2026-06-19",
+        "localDisplayDate": "礁历 第3轮 闰段·1",
+        "cycleId": "C2",
+        "role": "opening"
+      },
+      {
+        "order": 4,
+        "occurrenceId": "reef:leap-gala#3",
+        "calendarId": "reef",
+        "worldDay": 292,
+        "isoDate": "2026-10-20",
+        "localDisplayDate": "礁历 第5轮 闰段·1",
+        "cycleId": null,
+        "role": "sequel"
+      },
+      {
+        "order": 5,
+        "occurrenceId": "tide:leap-gala#2",
+        "calendarId": "tide",
+        "worldDay": 361,
+        "isoDate": "2026-12-28",
+        "localDisplayDate": "潮历 3年 闰潮日",
+        "cycleId": "C2",
+        "role": "makeup"
+      }
+    ],
+    "roleRules": {
+      "opening": "同一海岛周期（islandCycles.cycleId）内世界日最早的同名实现。",
+      "makeup": "与开幕节同周期、另一历法的同名实现；周期身份相同但世界日与本地日期不同。",
+      "sequel": "视界内不属于任何海岛周期的后续同名实现，作为未定场候选。"
+    },
+    "continuationCases": [
+      {
+        "caseId": "CONT-TK-FEST-02-BASE",
+        "ticketId": "TK-FEST-02",
+        "guest": "阿礁",
+        "patchApplied": false,
+        "evidencedOccurrenceId": "reef:leap-gala#1",
+        "evidencedRole": "opening",
+        "nextActOccurrenceId": "reef:leap-gala#2",
+        "nextActWorldDay": 169,
+        "nextActReturnConflict": true,
+        "returnByWorldDay": 72,
+        "bookable": false,
+        "undecidedOccurrenceIds": [
+          "reef:leap-gala#2",
+          "reef:leap-gala#3",
+          "tide:leap-gala#2"
+        ],
+        "sameNameMakeup": {
+          "occurrenceId": "tide:leap-gala#1",
+          "worldDay": 72,
+          "localDisplayDate": "潮历 1年 闰潮日",
+          "attendanceInferred": false,
+          "pathChanged": true,
+          "statement": "阿礁的票根只证明 reef:leap-gala#1 到场；同名补场 tide:leap-gala#1 在另一个世界日 W-072，经 W 反查得到不同来路，不能记为到场。"
+        }
+      },
+      {
+        "caseId": "CONT-TK-TIME-01-BASE",
+        "ticketId": "TK-TIME-01",
+        "guest": "阿岚",
+        "patchApplied": false,
+        "evidencedOccurrenceId": "tide:leap-gala#1",
+        "evidencedRole": "makeup",
+        "nextActOccurrenceId": "reef:leap-gala#2",
+        "nextActWorldDay": 169,
+        "nextActReturnConflict": false,
+        "returnByWorldDay": 180,
+        "bookable": true,
+        "undecidedOccurrenceIds": [
+          "reef:leap-gala#2",
+          "reef:leap-gala#3",
+          "tide:leap-gala#2"
+        ],
+        "sameNameOpening": {
+          "occurrenceId": "reef:leap-gala#1",
+          "worldDay": 46,
+          "localDisplayDate": "礁历 第1轮 闰段·1",
+          "attendanceInferred": false
+        }
+      },
+      {
+        "caseId": "CONT-TK-FEST-02-PATCHED",
+        "ticketId": "TK-FEST-02",
+        "guest": "阿礁",
+        "patchApplied": true,
+        "patch": {
+          "calendarId": "tide",
+          "path": "months.2.days",
+          "from": 24,
+          "to": 25
+        },
+        "evidencedOccurrenceId": "reef:leap-gala#1",
+        "nextActOccurrenceId": "reef:leap-gala#2",
+        "nextActWorldDay": 169,
+        "nextActReturnConflict": true,
+        "returnByWorldDay": 72,
+        "bookable": false,
+        "postponedOccurrences": [
+          {
+            "occurrenceId": "tide:leap-gala#1",
+            "worldDayBefore": 72,
+            "worldDayAfter": 73,
+            "isoAfter": "2026-03-15",
+            "displayDateAfter": "潮历 1年 闰潮日"
+          },
+          {
+            "occurrenceId": "tide:leap-gala#2",
+            "worldDayBefore": 361,
+            "worldDayAfter": 364,
+            "isoAfter": "2026-12-31",
+            "displayDateAfter": "潮历 3年 闰潮日"
+          }
+        ],
+        "statement": "同名潮历场次整体后移（W72→W73、W361→W364）；阿礁的可接演下一幕 reef:leap-gala#2@W169 仍晚于返程 W72，顺延进一步挤占返程，且礁历身份票坐标完全不变。"
+      }
+    ],
+    "makeupPathCheck": {
+      "caseId": "MAKEUP-PATH-01",
+      "fromOccurrenceId": "reef:leap-gala#1",
+      "fromWorldDay": 46,
+      "toOccurrenceId": "tide:leap-gala#1",
+      "toWorldDay": 72,
+      "fromLocalDisplayDate": "礁历 第1轮 闰段·1",
+      "toLocalDisplayDate": "潮历 1年 闰潮日",
+      "roundTripWorldDay": 46,
+      "roundTripLocalDisplayDate": "礁历 第1轮 闰段·1",
+      "pathChanged": true,
+      "invariant": "从补场回到开幕节所在世界日 W-046，地区往返必须还原同一世界日与同一本地标签。"
+    },
+    "saveMigration": {
+      "caseId": "SAVE-MIG-01",
+      "legacySampleFile": "data/saves/save-02-reef-gala-w046.json",
+      "legacyFormatVersion": 1,
+      "currentFormatVersion": 2,
+      "legacyProvenFields": [
+        "worldDay",
+        "regionId",
+        "indexes",
+        "appointment",
+        "quest",
+        "rewardClaims",
+        "tickets",
+        "redemptions"
+      ],
+      "newFieldsDefault": {
+        "troupe": {
+          "cases": []
+        },
+        "migratedFromVersion": 1
+      },
+      "roundTripStable": true
+    },
+    "v2HandoffSample": {
+      "file": "data/saves/save-04-opening-handoff-w046.json",
+      "sampleId": "SAVE-04-OPENING-HANDOFF-W046",
+      "formatVersion": 2,
+      "worldDay": 46,
+      "regionId": "star-reef",
+      "ticketId": "TK-FEST-02",
+      "guest": "阿礁",
+      "evidencedOccurrenceId": "reef:leap-gala#1",
+      "evidencedRole": "opening",
+      "nextActOccurrenceId": "reef:leap-gala#2"
+    }
   },
   "expectedInvariant": "地区往返可还原同一世界日：任一地区本地日期 -> W -> 另一地区本地日期 -> W，W 不变。"
 }

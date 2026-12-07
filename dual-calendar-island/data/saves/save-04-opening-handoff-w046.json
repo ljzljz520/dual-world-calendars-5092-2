@@ -1,0 +1,298 @@
+{
+  "format": "dual-calendar-island-save",
+  "formatVersion": 2,
+  "worldDay": 46,
+  "regionId": "star-reef",
+  "indexes": {
+    "tide": {
+      "leap-gala": {
+        "occurrenceId": "tide:leap-gala#1",
+        "ordinal": 1,
+        "cycleId": "C1"
+      }
+    },
+    "reef": {
+      "leap-gala": {
+        "occurrenceId": "reef:leap-gala#1",
+        "ordinal": 1,
+        "cycleId": "C1"
+      },
+      "rest-jubilee": {
+        "occurrenceId": "reef:rest-jubilee#1",
+        "ordinal": 1
+      }
+    }
+  },
+  "appointment": {
+    "id": "AP-PLAYER",
+    "anchor": "festival",
+    "calendarId": "reef",
+    "festivalId": "leap-gala",
+    "occurrenceId": "reef:leap-gala#1",
+    "ordinal": 1,
+    "cycleId": "C1",
+    "createdAtWorldDay": 46,
+    "snapshotWorldDay": 46,
+    "resolvedWorldDay": 46
+  },
+  "quest": {
+    "id": "q-gala-reward",
+    "claimed": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "worldDay": 46,
+      "localLabel": "礁历 第1轮 闰段·1",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "rewardClaims": {
+    "C1": {
+      "cycleId": "C1",
+      "occurrenceId": "reef:leap-gala#1",
+      "calendarId": "reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "regionId": "star-reef",
+      "claimedAtWorldDay": 46
+    }
+  },
+  "tickets": {
+    "TK-TIME-01": {
+      "status": "valid"
+    },
+    "TK-FEST-02": {
+      "status": "redeemed",
+      "redeemedAt": {
+        "seq": 1,
+        "worldDay": 46,
+        "isoDate": "2026-02-16",
+        "localLabel": "礁历 第1轮 闰段·1"
+      }
+    }
+  },
+  "redemptions": [
+    {
+      "seq": 1,
+      "ticketId": "TK-FEST-02",
+      "guest": "阿礁",
+      "ticketTitle": "星礁下一次闰日庆典 · 节俗身份预约",
+      "anchorKind": "festival",
+      "venueId": "venue-reef",
+      "regionId": "star-reef",
+      "gateVenueId": "venue-reef",
+      "worldDay": 46,
+      "isoDate": "2026-02-16",
+      "localLabel": "礁历 第1轮 闰段·1",
+      "occurrenceId": "reef:leap-gala#1",
+      "cycleId": "C1",
+      "result": "admitted",
+      "redeemedAtISO": "2026-02-16T00:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "type": "game.start",
+      "worldDay": 0,
+      "message": "抵达双历法海岛"
+    },
+    {
+      "seq": 2,
+      "type": "clock",
+      "worldDay": 46,
+      "message": "世界钟 W-0 → W-46（越过世界月界 2026-01-01 → 2026-02-16）",
+      "fromWorldDay": 0,
+      "toWorldDay": 46,
+      "crossedMonth": true,
+      "localLabel": "潮历 1年 潮二月·23"
+    },
+    {
+      "seq": 3,
+      "type": "travel",
+      "worldDay": 46,
+      "message": "跨区前往「星礁」，世界日保持 W-46",
+      "fromRegionId": "tide-harbor",
+      "toRegionId": "star-reef",
+      "localLabel": "礁历 第1轮 闰段·1"
+    },
+    {
+      "seq": 4,
+      "type": "appointment",
+      "worldDay": 46,
+      "message": "建立约会索引 → reef:leap-gala#1（礁历 第1轮 闰段·1 / W-46）"
+    },
+    {
+      "seq": 5,
+      "type": "redeem",
+      "worldDay": 46,
+      "message": "票据 TK-FEST-02（阿礁）在 星礁 · 闰段广场 核销入场 @ 礁历 第1轮 闰段·1"
+    },
+    {
+      "seq": 6,
+      "type": "reward",
+      "worldDay": 46,
+      "message": "领取周期奖励 C1（经 reef:leap-gala#1）"
+    },
+    {
+      "seq": 7,
+      "type": "troupe.continue",
+      "worldDay": 46,
+      "message": "曲目接续（阿礁 · TK-FEST-02）：凭据 reef:leap-gala#1（opening）→ 下一幕 reef:leap-gala#2，返程冲突不可接演；未定场 3 场"
+    }
+  ],
+  "adjustment": null,
+  "decision": null,
+  "visitedRegions": [
+    "tide-harbor",
+    "star-reef"
+  ],
+  "troupe": {
+    "cases": [
+      {
+        "caseId": "CONT-TK-FEST-02-BASE",
+        "ticketId": "TK-FEST-02",
+        "guest": "阿礁",
+        "guestRole": "星礁来宾",
+        "festivalId": "leap-gala",
+        "builtAtWorldDay": 46,
+        "patchApplied": false,
+        "evidenced": {
+          "anchorKind": "festival",
+          "occurrenceId": "reef:leap-gala#1",
+          "role": "opening",
+          "cycleId": "C1",
+          "worldDay": 46,
+          "isoDate": "2026-02-16",
+          "localLabel": "礁历 第1轮 闰段·1",
+          "calendarId": "reef",
+          "provenByRedemptionSeq": 1
+        },
+        "sameNameCounterpart": {
+          "occurrenceId": "tide:leap-gala#1",
+          "role": "makeup",
+          "calendarId": "tide",
+          "worldDay": 72,
+          "isoDate": "2026-03-14",
+          "localLabel": "潮历 1年 闰潮日",
+          "attendanceInferred": false,
+          "pathChanged": true,
+          "roundTrip": {
+            "worldDay": 46,
+            "localLabel": "礁历 第1轮 闰段·1",
+            "otherCalendarAtCounterpartW": "潮历 1年 闰潮日"
+          }
+        },
+        "nextAct": {
+          "occurrenceId": "reef:leap-gala#2",
+          "role": "opening",
+          "cycleId": "C2",
+          "worldDay": 169,
+          "isoDate": "2026-06-19",
+          "localLabel": "礁历 第3轮 闰段·1",
+          "calendarId": "reef",
+          "guest": "阿礁",
+          "returnByWorldDay": 72,
+          "returnConflict": true,
+          "bookable": false
+        },
+        "undecidedActs": [
+          {
+            "occurrenceId": "reef:leap-gala#2",
+            "festivalId": "leap-gala",
+            "festivalName": "闰日庆典",
+            "calendarId": "reef",
+            "ordinal": 2,
+            "cycleId": "C2",
+            "worldDay": 169,
+            "isoDate": "2026-06-19",
+            "localLabel": "礁历 第3轮 闰段·1",
+            "order": 3,
+            "role": "opening",
+            "attendanceInferred": false
+          },
+          {
+            "occurrenceId": "reef:leap-gala#3",
+            "festivalId": "leap-gala",
+            "festivalName": "闰日庆典",
+            "calendarId": "reef",
+            "ordinal": 3,
+            "cycleId": null,
+            "worldDay": 292,
+            "isoDate": "2026-10-20",
+            "localLabel": "礁历 第5轮 闰段·1",
+            "order": 4,
+            "role": "sequel",
+            "attendanceInferred": false
+          },
+          {
+            "occurrenceId": "tide:leap-gala#2",
+            "festivalId": "leap-gala",
+            "festivalName": "闰日庆典",
+            "calendarId": "tide",
+            "ordinal": 2,
+            "cycleId": "C2",
+            "worldDay": 361,
+            "isoDate": "2026-12-28",
+            "localLabel": "潮历 3年 闰潮日",
+            "order": 5,
+            "role": "makeup",
+            "attendanceInferred": false
+          }
+        ],
+        "retries": 0
+      }
+    ]
+  },
+  "checklist": {
+    "observeReef": true,
+    "jumpReef": true,
+    "observeTide": false,
+    "redeemedBoth": false,
+    "crossMonthReloaded": false,
+    "adjusted": false,
+    "decided": false,
+    "rewarded": true,
+    "repertoireContinued": true
+  },
+  "sampleId": "SAVE-04-OPENING-HANDOFF-W046",
+  "storyMoment": "开幕节接手样档 · 星礁闰段广场 · 阿礁凭票根核销 reef:leap-gala#1（开幕节）并完成曲目接续 · W-046（2026-02-16）· 存档格式 v2（由 v1 引擎升级后的新字段接手）",
+  "annotatedStoryDates": [
+    {
+      "record": "troupe.evidenced（票根唯一能证明的一次到场）",
+      "storage": {
+        "ticketId": "TK-FEST-02",
+        "guest": "阿礁",
+        "occurrenceId": "reef:leap-gala#1",
+        "role": "opening",
+        "worldDay": 46,
+        "iso": "2026-02-16T00:00:00Z",
+        "localDisplayDate": "礁历 第1轮 闰段·1",
+        "provenByRedemptionSeq": 1
+      }
+    },
+    {
+      "record": "troupe.sameNameCounterpart（同名补场，只核对来路、不登记到场）",
+      "storage": {
+        "occurrenceId": "tide:leap-gala#1",
+        "worldDay": 72,
+        "iso": "2026-03-14T00:00:00Z",
+        "localDisplayDate": "潮历 1年 闰潮日",
+        "attendanceInferred": false,
+        "pathChanged": true
+      }
+    },
+    {
+      "record": "troupe.nextAct（可接演的下一幕，受返程 W-072 约束）",
+      "storage": {
+        "occurrenceId": "reef:leap-gala#2",
+        "worldDay": 169,
+        "iso": "2026-06-19",
+        "localDisplayDate": "礁历 第3轮 闰段·1",
+        "returnByWorldDay": 72,
+        "returnConflict": true,
+        "bookable": false
+      }
+    }
+  ]
+}

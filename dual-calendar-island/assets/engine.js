@@ -13,7 +13,7 @@
   'use strict';
 
   const SAVE_FORMAT = 'dual-calendar-island-save';
-  const SAVE_FORMAT_VERSION = 1;
+  const SAVE_FORMAT_VERSION = 2;
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -366,6 +366,7 @@
       adjustment: null,
       decision: null,
       visitedRegions: [firstRegion.id],
+      troupe: { cases: [] },
       checklist: {
         observeReef: false,
         jumpReef: false,
@@ -374,7 +375,8 @@
         crossMonthReloaded: false,
         adjusted: false,
         decided: false,
-        rewarded: false
+        rewarded: false,
+        repertoireContinued: false
       }
     };
   }
@@ -385,8 +387,15 @@
     if (obj.format && obj.format !== SAVE_FORMAT) {
       throw new Error('未知存档格式：' + obj.format);
     }
+    const legacyVersion = typeof obj.formatVersion === 'number' ? obj.formatVersion : 1;
+    if (legacyVersion > SAVE_FORMAT_VERSION) {
+      throw new Error('存档格式版本高于本引擎：v' + legacyVersion + ' > v' + SAVE_FORMAT_VERSION);
+    }
     const base = createInitialState(data);
     const state = Object.assign({}, base, obj);
+    // 两代格式接续：旧档只迁移其字段可证明的部分；v2 新字段缺省，不凭空补造剧团接续记录
+    state.formatVersion = SAVE_FORMAT_VERSION;
+    state.migratedFromVersion = legacyVersion < SAVE_FORMAT_VERSION ? legacyVersion : (obj.migratedFromVersion || null);
     state.checklist = Object.assign({}, base.checklist, obj.checklist || {});
     state.indexes = Object.assign({}, base.indexes, obj.indexes || {});
     state.quest = Object.assign({}, base.quest, obj.quest || {});
@@ -395,6 +404,8 @@
     state.events = Array.isArray(obj.events) ? obj.events : base.events;
     state.visitedRegions = Array.isArray(obj.visitedRegions) && obj.visitedRegions.length
       ? obj.visitedRegions : base.visitedRegions;
+    state.troupe = obj.troupe && Array.isArray(obj.troupe.cases)
+      ? { cases: obj.troupe.cases } : { cases: [] };
     state.tickets = {};
     (data.tickets || []).forEach(function (t) {
       const rt = (obj.tickets && obj.tickets[t.id]) || {};
@@ -751,6 +762,259 @@
     return hits;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 节期剧团 · 曲目接续                                                   */
+  /* 同名节（如「闰日庆典」）在两套历法各有实现；本模块只依据世界钟 W、     */
+  /* 固定月表换算与票根核销凭据排场次，绝不替演员推断另一次同名到场。        */
+  /* ------------------------------------------------------------------ */
+
+  // 视界内同名节的全部场次，按世界日排序；角色：opening / makeup / sequel
+  function sameNameActs(data, festivalId) {
+    const fest = findFestival(data, festivalId);
+    const calIds = Object.keys(fest.anchor || {});
+    const acts = [];
+    calIds.forEach(function (calId) {
+      listOccurrences(data, calId, festivalId).forEach(function (occ) {
+        acts.push({
+          occurrenceId: occ.occurrenceId,
+          festivalId: festivalId,
+          festivalName: fest.name,
+          calendarId: calId,
+          ordinal: occ.ordinal,
+          cycleId: occ.cycleId,
+          worldDay: occ.worldDay,
+          isoDate: occ.isoDate,
+          localLabel: occ.localLabel
+        });
+      });
+    });
+    acts.sort(function (a, b) { return a.worldDay - b.worldDay; });
+    acts.forEach(function (act, i) { act.order = i + 1; });
+    // 每个海岛周期内世界日最早的实现为开幕节，其余同周期实现为补场；无周期归属为续场
+    const cycleFirstW = {};
+    acts.forEach(function (act) {
+      if (!act.cycleId) return;
+      if (typeof cycleFirstW[act.cycleId] !== 'number' || act.worldDay < cycleFirstW[act.cycleId]) {
+        cycleFirstW[act.cycleId] = act.worldDay;
+      }
+    });
+    acts.forEach(function (act) {
+      if (!act.cycleId) act.role = 'sequel';
+      else act.role = act.worldDay === cycleFirstW[act.cycleId] ? 'opening' : 'makeup';
+    });
+    return acts;
+  }
+
+  // 把一张票根解析到它唯一能证明的那一次同名发生；未核销则不可作为到场凭据
+  function evidenceFromTicket(state, data, ticketId, festivalId) {
+    const def = ticketDefinition(data, ticketId);
+    if (!def) return { ok: false, code: 'unknown_ticket', message: '未知票据：' + ticketId };
+    const redemption = state.redemptions.filter(function (r) { return r.ticketId === ticketId; })[0];
+    if (!redemption) {
+      return { ok: false, code: 'stub_not_redeemed',
+        message: '票根 ' + ticketId + ' 尚无核销记录，不能证明任何一次到场' };
+    }
+    const ad = activeData(data, state);
+    let occId = null;
+    if (def.anchor.kind === 'festival') {
+      occId = def.anchor.occurrenceId;
+    } else {
+      // 固定世界时刻票：不写节俗身份，只能在该世界日、该票所属地区的历法里反查唯一一场
+      const region = regionById(data, def.regionId);
+      const onDay = festivalsOnWorldDay(ad, def.anchor.worldDay)
+        .filter(function (h) { return h.festivalId === festivalId && region && h.calendarId === region.calendarId; });
+      if (onDay.length === 0) {
+        // 地方调历后该世界时刻可能已无同名节：时间票只守世界钟，不携带可接续的节俗身份
+        return {
+          ok: false, code: 'no_festival_at_world_time',
+          message: '世界时刻 W-' + def.anchor.worldDay + ' 在当前历法下没有同名节，时间票根不携带节俗身份，无法接续同名场次',
+          anchorKind: 'world-time', worldDay: def.anchor.worldDay, redemption: redemption
+        };
+      }
+      if (onDay.length !== 1) {
+        return { ok: false, code: 'ambiguous_evidence',
+          message: '世界时刻 W-' + def.anchor.worldDay + ' 对应多场同名节，无法唯一确定' };
+      }
+      occId = onDay[0].occurrence.occurrenceId;
+    }
+    let occ;
+    try { occ = findOccurrence(ad, occId); }
+    catch (e) { return { ok: false, code: 'occurrence_missing', message: e.message }; }
+    return {
+      ok: true,
+      anchorKind: def.anchor.kind,
+      occurrenceId: occ.occurrenceId,
+      worldDay: occ.worldDay,
+      isoDate: occ.isoDate,
+      localLabel: occ.localLabel,
+      calendarId: occ.calendarId,
+      cycleId: occ.cycleId,
+      redemption: redemption
+    };
+  }
+
+  // 同一海岛周期里另一场同名实现（开幕↔补场），并核对世界钟反查的来路是否改变
+  function sameNameCounterpart(data, act) {
+    if (!act.cycleId) return null;
+    const counterpart = sameNameActs(data, act.festivalId).filter(function (a) {
+      return a.cycleId === act.cycleId && a.occurrenceId !== act.occurrenceId;
+    })[0];
+    if (!counterpart) return null;
+    const backLocal = worldToLocal(data, act.calendarId, act.worldDay);
+    const otherLocal = worldToLocal(data, counterpart.calendarId, counterpart.worldDay);
+    return {
+      occurrenceId: counterpart.occurrenceId,
+      role: counterpart.role,
+      calendarId: counterpart.calendarId,
+      worldDay: counterpart.worldDay,
+      isoDate: counterpart.isoDate,
+      localLabel: counterpart.localLabel,
+      attendanceInferred: false, // 票根只证明一次到场，同名另一场不得推断为到场
+      pathChanged: counterpart.worldDay !== act.worldDay || counterpart.localLabel !== act.localLabel,
+      roundTrip: {
+        worldDay: act.worldDay,
+        localLabel: backLocal.label,
+        otherCalendarAtCounterpartW: otherLocal.label
+      }
+    };
+  }
+
+  // 走回同一地点换钟重试：从接续证据重算整份接续，结果必须与已存案件一致（幂等）
+  function retryRepertoire(state, data, caseId) {
+    const existing = (state.troupe && state.troupe.cases || []).filter(function (c) { return c.caseId === caseId; })[0];
+    if (!existing) return { ok: false, code: 'case_not_found', message: '找不到接续案件：' + caseId };
+    const recomputed = continueRepertoire(state, data, existing.ticketId, existing.festivalId, { dryRun: true });
+    if (!recomputed.ok) return recomputed;
+    const fresh = recomputed.caseRecord;
+    const stable = fresh.evidenced.occurrenceId === existing.evidenced.occurrenceId &&
+      (!existing.nextAct ? !fresh.nextAct :
+        existing.nextAct.occurrenceId === fresh.nextAct.occurrenceId) &&
+      JSON.stringify(fresh.undecidedActs.map(function (a) { return a.occurrenceId; })) ===
+      JSON.stringify(existing.undecidedActs.map(function (a) { return a.occurrenceId; }));
+    if (!stable) {
+      return { ok: false, code: 'retry_drifted', message: '换钟重算结果与原案件不一致，接续不可重复' };
+    }
+    existing.retries = (existing.retries || 0) + 1;
+    existing.lastRetryAtWorldDay = state.worldDay;
+    addEvent(state, 'troupe.retry', '走回同一地点换钟重试接续 ' + caseId +
+      '：重算结果与原案件一致（第 ' + existing.retries + ' 次重试）');
+    return { ok: true, caseRecord: existing, retries: existing.retries };
+  }
+
+  // 主入口：凭一张带演员的票根，恢复可接演的下一幕与未定场
+  function continueRepertoire(state, data, ticketId, festivalId, options) {
+    options = options || {};
+    const ev = evidenceFromTicket(state, data, ticketId, festivalId);
+    if (!ev.ok) return ev;
+    const ad = activeData(data, state);
+    const def = ticketDefinition(data, ticketId);
+    const acts = sameNameActs(ad, festivalId);
+    const evidencedAct = acts.filter(function (a) { return a.occurrenceId === ev.occurrenceId; })[0];
+    if (!evidencedAct) return { ok: false, code: 'evidence_not_in_horizon', message: '凭据场次不在视界内' };
+
+    const counterpart = sameNameCounterpart(ad, evidencedAct);
+    const later = acts.filter(function (a) {
+      // 同周期的同名补场只能核对来路，不能当成可接演的下一幕，也不能推断到场
+      return a.worldDay > evidencedAct.worldDay && a.cycleId !== evidencedAct.cycleId;
+    });
+    const nextAct = later[0] || null;
+    const returnBy = typeof def.returnByWorldDay === 'number' ? def.returnByWorldDay : null;
+    let returnConflict = false;
+    if (nextAct && returnBy !== null) returnConflict = nextAct.worldDay > returnBy;
+
+    // 未定场：视界内除该票根已证明的一次、以及同周期同名补场之外，本演员没有任何凭据的同名场次
+    const provenIds = {};
+    state.redemptions.forEach(function (r) { if (r.occurrenceId) provenIds[r.occurrenceId] = true; });
+    if (state.appointment && state.appointment.occurrenceId) provenIds[state.appointment.occurrenceId] = true;
+    const undecidedActs = acts.filter(function (a) {
+      if (a.occurrenceId === ev.occurrenceId) return false;
+      if (counterpart && a.occurrenceId === counterpart.occurrenceId) return false;
+      return !provenIds[a.occurrenceId];
+    }).map(function (a) {
+      const item = Object.assign({}, a);
+      item.attendanceInferred = false;
+      return item;
+    });
+
+    const caseId = 'CONT-' + ticketId + (state.adjustment ? '-PATCHED' : '-BASE');
+    const caseRecord = {
+      caseId: caseId,
+      ticketId: ticketId,
+      guest: def.guest,
+      guestRole: def.guestRole || '',
+      festivalId: festivalId,
+      builtAtWorldDay: state.worldDay,
+      patchApplied: !!state.adjustment,
+      evidenced: {
+        anchorKind: ev.anchorKind,
+        occurrenceId: ev.occurrenceId,
+        role: evidencedAct.role,
+        cycleId: ev.cycleId,
+        worldDay: ev.worldDay,
+        isoDate: ev.isoDate,
+        localLabel: ev.localLabel,
+        calendarId: ev.calendarId,
+        provenByRedemptionSeq: ev.redemption.seq
+      },
+      sameNameCounterpart: counterpart,
+      nextAct: nextAct ? {
+        occurrenceId: nextAct.occurrenceId,
+        role: nextAct.role,
+        cycleId: nextAct.cycleId,
+        worldDay: nextAct.worldDay,
+        isoDate: nextAct.isoDate,
+        localLabel: nextAct.localLabel,
+        calendarId: nextAct.calendarId,
+        guest: def.guest,
+        returnByWorldDay: returnBy,
+        returnConflict: returnConflict,
+        bookable: !returnConflict
+      } : null,
+      undecidedActs: undecidedActs,
+      retries: 0
+    };
+
+    if (options.dryRun) return { ok: true, caseRecord: caseRecord };
+
+    state.troupe = state.troupe || { cases: [] };
+    const idx = state.troupe.cases.findIndex(function (c) { return c.caseId === caseId; });
+    if (idx === -1) {
+      state.troupe.cases.push(caseRecord);
+    } else {
+      caseRecord.retries = state.troupe.cases[idx].retries || 0;
+      caseRecord.lastRetryAtWorldDay = state.troupe.cases[idx].lastRetryAtWorldDay || null;
+      state.troupe.cases[idx] = caseRecord;
+    }
+    state.checklist.repertoireContinued = true;
+    addEvent(state, 'troupe.continue', '曲目接续（' + def.guest + ' · ' + ticketId + '）：凭据 ' +
+      ev.occurrenceId + '（' + evidencedAct.role + '）→ 下一幕 ' +
+      (nextAct ? nextAct.occurrenceId + (returnConflict ? '，返程冲突不可接演' : '，可接演') : '视界内无下一幕') +
+      '；未定场 ' + undecidedActs.length + ' 场');
+    return { ok: true, caseRecord: caseRecord };
+  }
+
+  // 独立的地图核对：从同名补场走回开幕节世界日，验证来路是否真的改变且往返还原
+  function checkMakeupPath(data, openingOccurrenceId, makeupOccurrenceId) {
+    const opening = findOccurrence(data, openingOccurrenceId);
+    const makeup = findOccurrence(data, makeupOccurrenceId);
+    const openingLocal = worldToLocal(data, opening.calendarId, opening.worldDay);
+    const makeupLocal = worldToLocal(data, makeup.calendarId, makeup.worldDay);
+    const back = worldToLocal(data, opening.calendarId, opening.worldDay);
+    return {
+      opening: {
+        occurrenceId: opening.occurrenceId, worldDay: opening.worldDay,
+        isoDate: opening.isoDate, localLabel: openingLocal.label
+      },
+      makeup: {
+        occurrenceId: makeup.occurrenceId, worldDay: makeup.worldDay,
+        isoDate: makeup.isoDate, localLabel: makeupLocal.label
+      },
+      pathChanged: makeup.worldDay !== opening.worldDay || makeupLocal.label !== openingLocal.label,
+      roundTripRestored: back.worldDay === opening.worldDay && back.label === openingLocal.label,
+      roundTrip: { worldDay: opening.worldDay, localLabel: back.label }
+    };
+  }
+
   return {
     SAVE_FORMAT: SAVE_FORMAT,
     SAVE_FORMAT_VERSION: SAVE_FORMAT_VERSION,
@@ -785,6 +1049,12 @@
     revertAdjustment: revertAdjustment,
     applyDecision: applyDecision,
     festivalsOnWorldDay: festivalsOnWorldDay,
+    sameNameActs: sameNameActs,
+    evidenceFromTicket: evidenceFromTicket,
+    sameNameCounterpart: sameNameCounterpart,
+    continueRepertoire: continueRepertoire,
+    retryRepertoire: retryRepertoire,
+    checkMakeupPath: checkMakeupPath,
     regionById: regionById,
     regionByCalendarId: regionByCalendarId,
     venueById: venueById,

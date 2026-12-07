@@ -16,7 +16,7 @@ test('数据束与 canonical JSON 一致（构建产物未漂移）', () => {
   assert.deepEqual(BUNDLE.tickets, CANON.tickets);
   assert.deepEqual(BUNDLE.regions, CANON.regions);
   assert.deepEqual(BUNDLE.reference, REF);
-  assert.equal(BUNDLE.sampleSaves.length, 3);
+  assert.equal(BUNDLE.sampleSaves.length, 4);
 });
 
 test('独立参照：ISO 表逐格', () => {

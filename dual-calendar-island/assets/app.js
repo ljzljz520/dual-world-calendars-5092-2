@@ -57,6 +57,7 @@
   const NAV = [
     { view: 'map', icon: '岛', label: '关卡地图' },
     { view: 'clock', icon: '钟', label: '世界时钟' },
+    { view: 'troupe', icon: '剧', label: '剧团接续' },
     { view: 'festivals', icon: '庆', label: '节庆与任务' },
     { view: 'tickets', icon: '票', label: '票务核销' },
     { view: 'adjust', icon: '历', label: '调历抉择' },
@@ -174,7 +175,7 @@
 
     const acceptanceHTML = '<div class="card"><h3>本关验收点（游戏现场即可复核）</h3><ol class="accept-list">' +
       DATA.story.acceptance.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ol>' +
-      '<div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" data-act="open-report">运行 20 项自动验收</button>' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" data-act="open-report">运行 28 项自动验收</button>' +
       '<button class="btn btn-ghost" data-act="nav" data-view="review">查看独立参照复盘</button></div></div>';
 
     const tideRegion = DATA.regions.find((r) => r.id === 'tide-harbor');
@@ -184,7 +185,7 @@
       '<p>' + esc(DATA.story.opening) + '</p>' +
       '<div class="btn-row" style="margin-top:12px">' +
       '<button class="btn btn-primary" data-act="nav" data-view="clock" style="background:#fde68a;color:#78350f">开始：打开世界时钟</button>' +
-      '<button class="btn btn-ghost" data-act="open-report">运行验收报告（20 项）</button>' +
+      '<button class="btn btn-ghost" data-act="open-report">运行验收报告（28 项）</button>' +
       '<a class="btn btn-ghost" href="小样/mini-sample.html" target="_blank" rel="noopener">打开人工标注小样</a></div></section>' +
 
       '<div class="map-board">' + mapNodeHTML(tideRegion) +
@@ -277,6 +278,9 @@
 
     return '<div class="card"><h2>世界时钟场景 <span class="badge badge-sea">共用世界时刻</span></h2>' +
       '<p class="muted">切换地图地区不会改变 W；同一世界日在两套固定月表下显示为不同本地日期。</p>' +
+      '<div class="btn-row" style="margin-bottom:10px">' +
+      '<button class="btn btn-primary btn-sm" data-act="nav" data-view="troupe">从世界时钟打开「节期剧团的曲目接续」→</button>' +
+      '<span class="tiny muted">沿用本页区域钟读数作为接续输入</span></div>' +
       '<div class="clock-bar">' + regionTabs + '</div>' +
       '<div class="clock-bar">' +
       '<button class="btn btn-ghost btn-sm" data-act="clock-step" data-delta="-30">−30 日</button>' +
@@ -520,6 +524,125 @@
       '<div style="margin-top:14px">' + decisionPanel + '</div></div>';
   }
 
+  /* ---------------- 视图：节期剧团 · 曲目接续 ---------------- */
+
+  const TROUPE_FEST_ID = (DATA.troupe && DATA.troupe.festivalId) || 'leap-gala';
+  const ROLE_LABEL = { opening: '开幕节', makeup: '同名补场', sequel: '续场（未定）' };
+
+  function viewTroupe() {
+    const ad = activeData();
+    const acts = D.sameNameActs(ad, TROUPE_FEST_ID);
+    const timelineRows = acts.map((a) => {
+      const otherId = a.calendarId === 'tide' ? 'reef' : 'tide';
+      const other = D.worldToLocal(ad, otherId, a.worldDay);
+      const badge = a.role === 'opening' ? 'badge-green' : (a.role === 'makeup' ? 'badge-amber' : 'badge-gray');
+      return '<tr><td>' + a.order + '</td>' +
+        '<td class="mono">' + esc(a.occurrenceId) + '</td>' +
+        '<td><span class="badge ' + badge + '">' + ROLE_LABEL[a.role] + '</span>' +
+        (a.cycleId ? ' <span class="badge badge-teal">' + esc(a.cycleId) + '</span>' : '') + '</td>' +
+        '<td>' + esc(a.localLabel) + '</td>' +
+        '<td class="mono">W-' + a.worldDay + '<br><span class="tiny muted">' + a.isoDate + '</span></td>' +
+        '<td class="small">' + esc(DATA.calendars[otherId].name) + '：' + esc(other.label) + '</td></tr>';
+    }).join('');
+
+    const ticketCards = DATA.tickets.map((t) => {
+      const rt = state.tickets[t.id] || { status: 'valid' };
+      const redeemed = rt.status === 'redeemed';
+      const existing = state.troupe.cases.find((c) => c.ticketId === t.id);
+      let body;
+      if (!redeemed) {
+        body = '<div class="note-callout note-warn tiny">票根尚未核销：旧戏单只写节名，没有到场凭据前不能恢复接续（可先到「票务核销」按预约时刻核销）。</div>';
+      } else {
+        const ev = D.evidenceFromTicket(state, DATA, t.id, TROUPE_FEST_ID);
+        if (!ev.ok) {
+          body = '<div class="note-callout note-warn tiny">凭据解析失败：' + esc(ev.message) + '</div>';
+        } else {
+          const ev2 = existing ? existing.evidenced : null;
+          body = '<div class="anchor-box anchor-fest tiny"><strong>票根可证明的唯一场次</strong><br>' +
+            '<span class="mono">' + esc(ev.occurrenceId) + '</span>（' + esc(ev.localLabel) + ' / W-' + ev.worldDay + '）<br>' +
+            '核销台账序号 #' + ev.redemption.seq + '；同名另一场不推断到场。</div>';
+          if (existing) {
+            const n = existing.nextAct;
+            body += '<div class="policy-card ' + (n.returnConflict ? 'chosen-id' : 'chosen-time') + '" style="padding:12px;margin-top:10px">' +
+              '<strong>下一幕（到场演员：' + esc(existing.guest) + '）</strong><br>' +
+              '<span class="mono">' + esc(n.occurrenceId) + '</span> · ' + esc(n.localLabel) +
+              ' · W-' + n.worldDay + '（' + n.isoDate + '）<br>' +
+              '返程截止 W-' + n.returnByWorldDay + '：' +
+              (n.returnConflict
+                ? '<span class="badge badge-red">返程冲突 · 不可接演</span>'
+                : '<span class="badge badge-green">可接演</span>') + '</div>';
+            if (existing.sameNameCounterpart) {
+              const cp = existing.sameNameCounterpart;
+              body += '<div class="note-callout note-info tiny" style="margin-top:10px"><strong>同名' +
+                (cp.role === 'makeup' ? '补场' : '开幕节') + '来路核对</strong>：<span class="mono">' + esc(cp.occurrenceId) +
+                '</span> · ' + esc(cp.localLabel) + ' · W-' + cp.worldDay +
+                '；来路改变=' + cp.pathChanged + '，到场推断=' + cp.attendanceInferred + '（恒为 false）</div>';
+            }
+            body += '<div class="tiny muted" style="margin-top:8px">未定场 ' + existing.undecidedActs.length +
+              ' 场：' + existing.undecidedActs.map((a) => a.occurrenceId).join('、') + '<br>案件 ' +
+              esc(existing.caseId) + ' · 换钟重试 ' + existing.retries + ' 次</div>';
+          }
+        }
+      }
+      return '<div class="ticket-card' + (redeemed ? ' redeemed' : '') + '"><div class="ticket-head">' +
+        '<div><div class="ticket-id">' + esc(t.id) + '</div><div class="small">' + esc(t.guest) + ' · ' + esc(t.guestRole) +
+        ' · 返程 W-' + (t.returnByWorldDay == null ? '—' : t.returnByWorldDay) + '</div></div>' +
+        '<span class="badge ' + (redeemed ? 'badge-green' : 'badge-gray') + '">' + (redeemed ? '已核销' : '待核销') + '</span></div>' +
+        body +
+        '<div class="btn-row" style="margin-top:10px">' +
+        (redeemed
+          ? '<button class="btn btn-primary btn-sm" data-act="troupe-continue" data-ticket="' + t.id + '">' +
+            (existing ? '重新恢复接续（换钟重试）' : '凭此票根恢复接续') + '</button>' +
+            (existing ? '<button class="btn btn-outline btn-sm" data-act="troupe-retry" data-ticket="' + t.id + '">回同一地点换钟重试</button>' : '')
+          : '<button class="btn btn-ghost btn-sm" data-act="nav" data-view="tickets">去票务核销</button>') +
+        '</div></div>';
+    }).join('');
+
+    const mp = D.checkMakeupPath(ad, 'reef:leap-gala#1', 'tide:leap-gala#1');
+    const migrated = (() => {
+      const legacy = DATA.sampleSaves.find((b) => b.file === 'data/saves/save-02-reef-gala-w046.json');
+      if (!legacy) return null;
+      return D.hydrateState(legacy.state, DATA);
+    })();
+
+    return '<div class="card"><h2>节期剧团的曲目接续 <span class="badge badge-sea">世界钟读数驱动</span></h2>' +
+      '<p class="muted small">' + esc(DATA.troupe.playbill.note) + '<br>' +
+      esc(DATA.troupe.stubRule) + '<br>' + esc(DATA.troupe.returnRule) + '</p>' +
+      '<div class="btn-row"><button class="btn btn-outline btn-sm" data-act="nav" data-view="clock">回世界时钟核对区域钟读数</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="goto-clock-w" data-w="46">跳到开幕节 W-46</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="goto-clock-w" data-w="72">跳到补场 W-72</button></div></div>' +
+
+      '<div class="card"><h3>旧戏单换算后的同名场次链（跨历开幕 / 补场 / 续场）</h3>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>发生 ID</th><th>场次角色</th><th>本地显示日期</th><th>世界时刻</th><th>另一历法同日</th></tr></thead>' +
+      '<tbody>' + timelineRows + '</tbody></table></div>' +
+      '<p class="tiny muted">' + esc(DATA.troupe.playbill.openingRule) + '<br>' + esc(DATA.troupe.playbill.makeupRule) + '</p></div>' +
+
+      '<div class="card"><h3>凭票根恢复可接演的下一幕与未定场</h3><div class="ticket-grid">' + ticketCards + '</div></div>' +
+
+      '<div class="card"><h3>可回走的地图：同名补场是否真的改变来路</h3>' +
+      '<div class="grid-2"><div class="anchor-box anchor-fest"><strong>开幕节</strong><br>reef:leap-gala#1<br>' +
+      esc(mp.opening.localLabel) + '<br><span class="mono">W-' + mp.opening.worldDay + ' / ' + mp.opening.isoDate + '</span></div>' +
+      '<div class="anchor-box anchor-time"><strong>同名补场</strong><br>tide:leap-gala#1<br>' +
+      esc(mp.makeup.localLabel) + '<br><span class="mono">W-' + mp.makeup.worldDay + ' / ' + mp.makeup.isoDate + '</span></div></div>' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn btn-amber btn-sm" data-act="troupe-walkback">走回 W-46 同一地点核对往返</button>' +
+      '<span class="small">来路改变：<strong>' + mp.pathChanged + '</strong>　·　往返还原：<strong>' + mp.roundTripRestored +
+      '</strong>（' + esc(mp.roundTrip.localLabel) + ' @ W-' + mp.roundTrip.worldDay + '）</span></div></div>' +
+
+      '<div class="card"><h3>同名节全部顺延的返程挤占（调历演练，不落盘改数据）</h3>' +
+      '<p class="small muted">应用既有单输入调历（潮三月 24→25）后，潮历两届闰庆 W72→W73、W361→W364；礁历身份票坐标不变。阿礁的下一幕 reef#2@W169 仍晚于返程 W72。</p>' +
+      '<div class="btn-row"><button class="btn btn-outline btn-sm" data-act="troupe-postpone-drill">运行顺延冲突演练（弹窗报告 #26）</button>' +
+      (state.adjustment ? '<span class="badge badge-amber">当前处于调历状态</span>' : '<span class="badge badge-gray">原始月表</span>') +
+      '</div></div>' +
+
+      '<div class="card"><h3>两代格式同一件样品：v1 旧档 → v2 续办 → 新版重读</h3>' +
+      (migrated ? '<div class="kv"><dt>旧样品</dt><dd class="mono">save-02-reef-gala-w046.json · formatVersion=1</dd>' +
+        '<dt>迁移后版本戳</dt><dd class="mono">formatVersion=' + migrated.formatVersion + ' · migratedFromVersion=' + migrated.migratedFromVersion + '</dd>' +
+        '<dt>旧字段可证明部分</dt><dd>核销 ' + migrated.redemptions.length + ' 条 · C1 领奖=' + esc(migrated.rewardClaims.C1.occurrenceId) + '</dd>' +
+        '<dt>v2 新字段</dt><dd>troupe.cases=' + migrated.troupe.cases.length + '（旧档留空，不凭空补造）</dd></div>' : '') +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn btn-primary btn-sm" data-act="troupe-migration-drill">运行两代格式迁移演练（弹窗报告 #28）</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="nav" data-view="saves">去存档页查看四份样档</button></div></div>';
+  }
+
   /* ---------------- 视图：对照复盘 ---------------- */
 
   function viewReview() {
@@ -559,7 +682,7 @@
     return '<div class="card"><h2>节庆对应日期复盘（独立参照）</h2>' +
       '<p>本表所有日期均有人工标注参照 <code>data/reference-dates.json</code>，并由三套独立断言核对：Node <code>node:test</code>、Python 逐日网格复核、浏览器验收场景。</p>' +
       '<div class="table-wrap"><table class="data"><thead><tr><th>周期身份</th><th>同名节</th><th>星礁地方日期 / 世界对应</th><th>潮港地方日期 / 世界对应</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" data-act="open-report">打开 20 项验收报告</button>' +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" data-act="open-report">打开 28 项验收报告</button>' +
       '<a class="btn btn-outline" href="小样/mini-sample.html" target="_blank" rel="noopener">打开双年历小样（人工标注页）↗</a></div></div>' +
 
       '<div class="card"><h3>短周期地区 · 两轮节庆手列</h3>' +
@@ -602,15 +725,15 @@
       '<div class="card"><h3>跨月读档验收</h3>' +
       '<p class="small">剧本：W-46 在星礁核销身份票并领取 C1 → 推进越过世界月界 W-58（2026-02-28）→ W-59（2026-03-01）→ 序列化并重新水合读档 → W-72 在潮港核销时间票 → 再次读档。验收断言：两张票保持 <code>redeemed</code>、台账两条、领奖标志指向 <span class="mono">reef:leap-gala#1</span>，重复核销全部被拒。</p>' +
       '<div class="btn-row"><button class="btn btn-amber" data-act="crossmonth-drill">运行跨月读档验收（弹窗报告）</button>' +
-      '<button class="btn btn-ghost" data-act="open-report">运行全部 20 项验收</button></div></div>' +
+      '<button class="btn btn-ghost" data-act="open-report">运行全部 28 项验收</button></div></div>' +
 
-      '<div class="card"><h3>项目保留的三份剧情样档</h3><div class="ticket-grid">' + sampleCards + '</div></div>' +
+      '<div class="card"><h3>项目保留的四份剧情样档（三份 v1 旧档 + 一份 v2 开幕节接手样档）</h3><div class="ticket-grid">' + sampleCards + '</div></div>' +
 
       '<div class="card"><h3>当前状态存储形式</h3><details class="raw" open><summary>state JSON（可复制 / 导出）</summary>' +
       '<pre class="json">' + esc(D.serializeState(state)) + '</pre></details></div>';
   }
 
-  const VIEWS = { map: viewMap, clock: viewClock, festivals: viewFestivals, tickets: viewTickets, adjust: viewAdjust, review: viewReview, saves: viewSaves };
+  const VIEWS = { map: viewMap, clock: viewClock, troupe: viewTroupe, festivals: viewFestivals, tickets: viewTickets, adjust: viewAdjust, review: viewReview, saves: viewSaves };
 
   /* ---------------- 动作分发 ---------------- */
 
@@ -761,6 +884,48 @@
           toast('已新开关卡', 'ok');
         }
         break;
+      case 'troupe-continue': {
+        const r = D.continueRepertoire(state, DATA, d.ticket, TROUPE_FEST_ID);
+        if (!r.ok) { toast(r.message, 'err'); return; }
+        toast('接续已恢复：' + r.caseRecord.evidenced.occurrenceId + ' → 下一幕 ' +
+          (r.caseRecord.nextAct ? r.caseRecord.nextAct.occurrenceId : '无'), 'ok');
+        persistRender(); break;
+      }
+      case 'troupe-retry': {
+        const existing = state.troupe.cases.find((c) => c.ticketId === d.ticket);
+        if (!existing) { toast('尚无接续案件', 'err'); return; }
+        // 走回同一地点（票根所属地区）再换钟重试
+        const def = D.ticketDefinition(DATA, d.ticket);
+        D.travel(state, DATA, def.regionId);
+        const r = D.retryRepertoire(state, DATA, existing.caseId);
+        if (!r.ok) { toast(r.message, 'err'); return; }
+        toast('换钟重试幂等：' + existing.caseId + '（第 ' + r.retries + ' 次）', 'ok');
+        persistRender(); break;
+      }
+      case 'troupe-walkback': {
+        D.setWorldDay(state, DATA, 72);
+        D.travel(state, DATA, 'tide-harbor');
+        D.setWorldDay(state, DATA, 46);
+        D.travel(state, DATA, 'star-reef');
+        const ok = state.worldDay === 46 &&
+          D.worldToLocal(activeData(), 'reef', 46).label === '礁历 第1轮 闰段·1';
+        toast(ok ? '走回 W-46：世界日与本地标签完全还原' : '往返核对失败', ok ? 'ok' : 'err');
+        persistRender(); break;
+      }
+      case 'troupe-postpone-drill': {
+        const report = SC.runAcceptance(D, DATA);
+        const hit = report.checks.find((c) => c.id === 'troupe-postpone-conflict');
+        showReport(report);
+        toast(hit && hit.ok ? '顺延冲突演练通过（#26）' : '演练失败', hit && hit.ok ? 'ok' : 'err');
+        break;
+      }
+      case 'troupe-migration-drill': {
+        const report = SC.runAcceptance(D, DATA);
+        const hit = report.checks.find((c) => c.id === 'troupe-save-migration');
+        showReport(report);
+        toast(hit && hit.ok ? '两代格式迁移演练通过（#28）' : '演练失败', hit && hit.ok ? 'ok' : 'err');
+        break;
+      }
       case 'crossmonth-drill': {
         const report = SC.runAcceptance(D, DATA);
         const cm = report.checks.find((c) => c.id === 'cross-month-reload');

@@ -65,7 +65,7 @@ function runMain() {
 
     console.log('\n[1] 首屏与顶栏');
     check(!!$('.hero h2') && $('.hero h2').textContent.includes('双历法海岛'), '地图首屏 hero 渲染');
-    check($$('#sidenav .nav-btn').length >= 7, '左侧导航 7 个场景按钮（实际 ' + $$('#sidenav .nav-btn').length + '）');
+    check($$('#sidenav .nav-btn').length >= 8, '左侧导航 8 个场景按钮（实际 ' + $$('#sidenav .nav-btn').length + '）');
     check(text('#worldclock').includes('W-0') && text('#worldclock').includes('2026-01-01'), '顶栏世界钟 W-0 / 2026-01-01');
     check($$('.map-board .map-node').length === 2, '地图板两个地区节点（实际 ' + $$('.map-board .map-node').length + '；map-board 存在=' + !!$('.map-board') + '）');
 
@@ -115,14 +115,14 @@ function runMain() {
     console.log('\n[6] 验收报告弹窗');
     click('header [data-act="open-report"]');
     const passLines = $$('.modal-backdrop .report-line.pass');
-    check(passLines.length === 20, '验收弹窗列出 20 项通过（实际 ' + passLines.length + '）');
-    check($('.modal-head .badge-green') && $('.modal-head .badge-green').textContent.includes('20 / 20'), '弹窗徽标 20 / 20');
+    check(passLines.length === 28, '验收弹窗列出 28 项通过（实际 ' + passLines.length + '）');
+    check($('.modal-head .badge-green') && $('.modal-head .badge-green').textContent.includes('28 / 28'), '弹窗徽标 28 / 28');
     click('.modal-head [data-act="close-modal"]');
     check($('#modal-root').innerHTML === '', '关闭按钮可关闭弹窗');
 
     console.log('\n[6b] 对照复盘视图');
     click('#sidenav [data-view="review"]');
-    check($$('.ref-check-line').length === 20, '复盘页列出 20 条独立断言（实际 ' + $$('.ref-check-line').length + '）');
+    check($$('.ref-check-line').length === 28, '复盘页列出 28 条独立断言（实际 ' + $$('.ref-check-line').length + '）');
     check($('#view').textContent.includes('短周期地区 · 两轮节庆手列'), '复盘页含短周期两轮手列');
     check($('#view').textContent.includes('地区往返：可还原同一世界日'), '复盘页含往返还原表');
     check($$('#view table.data tbody tr').length >= 10, '复盘页三张数据表共 10 行（对应表 2 + 两轮 2 + 往返 6；实际 ' + $$('#view table.data tbody tr').length + '）');
@@ -131,16 +131,34 @@ function runMain() {
 
     console.log('\n[7] 存档样档与跨月读档演练');
     click('#sidenav [data-view="saves"]');
-    check($$('[data-act="load-sample"]').length === 3, '三份样档卡片可载入');
+    check($$('[data-act="load-sample"]').length === 4, '四份样档卡片可载入（实际 ' + $$('[data-act="load-sample"]').length + '）');
     click('[data-act="load-sample"][data-index="2"]');
     check($('.kv').textContent.includes('W-72'), '载入 save-03 后当前 W-72');
     check($('.kv').textContent.includes('2 条'), 'save-03 核销记录 2 条');
     check($$('details.raw').length >= 6, '样档含存储形式与完整 JSON 折叠面板');
     click('[data-act="crossmonth-drill"]');
-    check($$('.modal-backdrop .report-line.pass').length === 20, '跨月读档演练弹窗 20/20');
+    check($$('.modal-backdrop .report-line.pass').length === 28, '跨月读档演练弹窗 28/28');
     click('.modal-head [data-act="close-modal"]');
     click('#sidenav [data-view="map"]');
     check($$('.check-item.done').length >= 3, '地图清单随样档/演练显示已完成项（' + $$('.check-item.done').length + '）');
+
+    console.log('\n[7b] 剧团接续视图（曲目接续）');
+    // 第 [4] 步已核销两张票，直接进入剧团视图验证接续链路
+    click('#sidenav [data-view="troupe"]');
+    check($('#view').textContent.includes('节期剧团的曲目接续'), '剧团接续视图渲染');
+    check($('#view').textContent.includes('reef:leap-gala#1') && $('#view').textContent.includes('同名补场'), '场次链含开幕节与补场角色');
+    click('[data-act="troupe-continue"][data-ticket="TK-FEST-02"]');
+    check($('#view').textContent.includes('返程冲突') && $('#view').textContent.includes('reef:leap-gala#2'), '恢复出下一幕与返程冲突');
+    check($('#view').textContent.includes('阿礁'), '下一幕到场演员为票根本人阿礁');
+    click('[data-act="troupe-retry"][data-ticket="TK-FEST-02"]');
+    check($('#view').textContent.includes('换钟重试 1 次') || $('#view').textContent.includes('换钟重试 1'), '换钟重试计数累加且幂等');
+    click('[data-act="troupe-walkback"]');
+    check($('#view').textContent.includes('W-46'), '走回同一地点后仍在 W-46');
+    click('[data-act="troupe-migration-drill"]');
+    check($$('.modal-backdrop .report-line.pass').length === 28, '迁移演练弹窗 28/28');
+    click('.modal-head [data-act="close-modal"]');
+    click('#sidenav [data-view="clock"]');
+    check(!!$('[data-act="nav"][data-view="troupe"]'), '世界时钟视图提供剧团接续入口');
 
     console.log('\n[8] 运行时错误');
     const real = errors.filter((m) => !/Failed to load resource|ERR_FILE|Could not load/i.test(m));

@@ -192,6 +192,113 @@ for save_path in sorted((ROOT / "data" / "saves").glob("*.json")):
         t = next(r for r in doc["redemptions"] if r["ticketId"] == "TK-TIME-01")
         check("SAVE-03 时间票本地标签", world_label("tide", t["worldDay"]), t["localLabel"])
 
+# 8. 节期剧团 · 曲目接续（独立逐日网格实现，不依赖 JS 引擎）
+TR = REF["troupeRepertoire"]
+
+
+def grid_occurrences(cal_id, festival_id):
+    """用逐日网格独立列出某历法某节的全部发生（仅闰日庆典锚闰段/闰日首日）。"""
+    cal = DATA["calendars"][cal_id]
+    horizon = DATA["horizon"]["tideYears"] if cal_id == "tide" else DATA["horizon"]["reefRounds"]
+    out = []
+    for cycle in range(1, horizon + 1):
+        segs = segments_of(cal, cycle)
+        if not any(s.get("intercalary") for s in segs):
+            continue
+        offset = 0
+        for seg in segs:
+            if seg.get("intercalary"):
+                start = cal["epochWorldDay"]
+                for c in range(1, cycle):
+                    start += sum(s["days"] for s in segments_of(cal, c))
+                out.append((start + offset, cycle, seg["name"]))
+                break
+            offset += seg["days"]
+    return out
+
+
+def troupe_acts():
+    acts = []
+    for cal_id in ("reef", "tide"):
+        for idx, (w, cycle, seg_name) in enumerate(grid_occurrences(cal_id, "leap-gala"), start=1):
+            acts.append(dict(occurrenceId=f"{cal_id}:leap-gala#{idx}",
+                             calendarId=cal_id, worldDay=w,
+                             localLabel=world_label(cal_id, w)))
+    acts.sort(key=lambda a: a["worldDay"])
+    # 周期归属与角色：用 REF 对应表把发生挂到 cycleId
+    occ_cycle = {}
+    for cyc in REF["festivalCorrespondence"]:
+        for d in cyc["twoLocalDates"]:
+            occ_cycle[d["occurrenceId"]] = cyc["cycleId"]
+    first_w = {}
+    for a in acts:
+        cid = occ_cycle.get(a["occurrenceId"])
+        a["cycleId"] = cid
+        if cid:
+            first_w[cid] = min(first_w.get(cid, 10**9), a["worldDay"])
+    for a in acts:
+        if not a["cycleId"]:
+            a["role"] = "sequel"
+        else:
+            a["role"] = "opening" if a["worldDay"] == first_w[a["cycleId"]] else "makeup"
+    return acts
+
+
+ACTS = troupe_acts()
+check("接续-场次数", len(ACTS), len(TR["actTimeline"]))
+for exp in TR["actTimeline"]:
+    got = next(a for a in ACTS if a["occurrenceId"] == exp["occurrenceId"])
+    check(f"接续-场次 {exp['occurrenceId']} W", got["worldDay"], exp["worldDay"])
+    check(f"接续-场次 {exp['occurrenceId']} 角色", got["role"], exp["role"])
+    check(f"接续-场次 {exp['occurrenceId']} 标签", got["localLabel"], exp["localDisplayDate"])
+
+# 8b. 阿礁票根接续：下一幕与返程冲突（W169 > 返程 W72）
+case_reef = next(c for c in TR["continuationCases"] if c["caseId"] == "CONT-TK-FEST-02-BASE")
+check("接续-阿礁下一幕", case_reef["nextActOccurrenceId"], "reef:leap-gala#2")
+check("接续-阿礁返程冲突", case_reef["nextActReturnConflict"], True)
+check("接续-阿礁下一幕 W 与网格一致",
+      next(a["worldDay"] for a in ACTS if a["occurrenceId"] == "reef:leap-gala#2"),
+      case_reef["nextActWorldDay"])
+mk = case_reef["sameNameMakeup"]
+check("接续-补场不推断到场", mk["attendanceInferred"], False)
+check("接续-补场来路改变", mk["pathChanged"], True)
+check("接续-补场 W 与网格一致",
+      next(a["worldDay"] for a in ACTS if a["occurrenceId"] == mk["occurrenceId"]),
+      mk["worldDay"])
+
+# 8c. 阿岚时间票：W72 在潮历网格唯一落在闰潮日，下一幕 W169 不晚于返程 W180
+case_tide = next(c for c in TR["continuationCases"] if c["caseId"] == "CONT-TK-TIME-01-BASE")
+check("接续-阿岚凭据场", case_tide["evidencedOccurrenceId"], "tide:leap-gala#1")
+check("接续-阿岚可接演", case_tide["bookable"], True)
+check("接续-阿岚无冲突", case_tide["nextActReturnConflict"], False)
+
+# 8d. 顺延后潮历两场的新世界日（独立重建补丁网格）
+case_patch = next(c for c in TR["continuationCases"] if c["caseId"] == "CONT-TK-FEST-02-PATCHED")
+for p in case_patch["postponedOccurrences"]:
+    candidates = [w for w, i in MOD_TIDE_GRID.items() if i["label"] == p["displayDateAfter"]]
+    # 同名标签（闰潮日）在视界内出现多次，取改动前世界日之后的第一届
+    got = next(w for w in candidates if w > p["worldDayBefore"])
+    check(f"接续-顺延 {p['occurrenceId']} W", got, p["worldDayAfter"])
+check("接续-顺延礁历坐标不变", REEF_GRID[46]["label"], "礁历 第1轮 闰段·1")
+
+# 8e. 补场来路核对的往返不变量
+mp = TR["makeupPathCheck"]
+check("接续-来路核对 pathChanged", mp["pathChanged"], True)
+check("接续-往返还原 W", mp["roundTripWorldDay"], mp["fromWorldDay"])
+check("接续-往返还原标签", world_label("reef", mp["roundTripWorldDay"]), mp["roundTripLocalDisplayDate"])
+
+# 8f. 两代存档：v1 三份、v2 接手样档一份；迁移只带旧字段
+save_paths = sorted((ROOT / "data" / "saves").glob("*.json"))
+check("接续-样档总数", len(save_paths), 4)
+v1_count = sum(1 for p in save_paths if json.loads(p.read_text(encoding="utf-8"))["formatVersion"] == 1)
+v2_count = sum(1 for p in save_paths if json.loads(p.read_text(encoding="utf-8"))["formatVersion"] == 2)
+check("接续-v1 样档数", v1_count, 3)
+check("接续-v2 样档数", v2_count, 1)
+v2doc = json.loads((ROOT / TR["v2HandoffSample"]["file"]).read_text(encoding="utf-8"))
+check("接续-v2 样档接续案件", v2doc["troupe"]["cases"][0]["nextAct"]["guest"], "阿礁")
+check("接续-v2 下一幕", v2doc["troupe"]["cases"][0]["nextAct"]["occurrenceId"], "reef:leap-gala#2")
+check("接续-v2 凭据角色", v2doc["troupe"]["cases"][0]["evidenced"]["role"], "opening")
+
 print()
 print(f"独立参照复核：{passed} 项通过，{len(failures)} 项失败")
 if failures:

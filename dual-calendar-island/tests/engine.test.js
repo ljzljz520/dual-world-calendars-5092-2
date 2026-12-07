@@ -240,5 +240,35 @@ test('状态序列化不含函数且可往返', () => {
   const back = D.hydrateState(text, DATA);
   assert.deepEqual(back.rewardClaims, {});
   assert.equal(back.format, 'dual-calendar-island-save');
+  assert.equal(back.formatVersion, D.SAVE_FORMAT_VERSION);
+  assert.equal(back.migratedFromVersion, null);
+  assert.deepEqual(back.troupe, { cases: [] });
   assert.throws(() => D.hydrateState({ format: 'other' }, DATA), /未知存档格式/);
+});
+
+test('水合拒绝高于引擎的存档版本', () => {
+  const future = Object.assign(D.createInitialState(DATA), { formatVersion: 99 });
+  assert.throws(() => D.hydrateState(future, DATA), /存档格式版本高于本引擎/);
+});
+
+test('v1 旧档水合：只迁移旧字段可证明部分，剧团新字段留空', () => {
+  const legacy = {
+    format: 'dual-calendar-island-save',
+    formatVersion: 1,
+    worldDay: 46,
+    regionId: 'star-reef',
+    tickets: { 'TK-FEST-02': { status: 'redeemed' }, 'TK-TIME-01': { status: 'valid' } },
+    redemptions: [{ seq: 1, ticketId: 'TK-FEST-02', occurrenceId: 'reef:leap-gala#1' }]
+  };
+  const s = D.hydrateState(legacy, DATA);
+  assert.equal(s.formatVersion, 2);
+  assert.equal(s.migratedFromVersion, 1);
+  assert.deepEqual(s.troupe, { cases: [] });
+  assert.equal(s.tickets['TK-FEST-02'].status, 'redeemed');
+  assert.equal(s.redemptions.length, 1);
+  // 再次保存并读回，迁移戳保留，内容稳定
+  const again = D.hydrateState(D.serializeState(s), DATA);
+  assert.equal(again.formatVersion, 2);
+  assert.equal(again.migratedFromVersion, 1);
+  assert.equal(again.worldDay, 46);
 });

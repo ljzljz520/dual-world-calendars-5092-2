@@ -12,7 +12,7 @@ echo "== [2/7] 由 canonical JSON 重建浏览器数据束 =="
 node tools/build-data.js
 
 echo "== [3/7] Node 独立断言（node:test） =="
-node --test tests/engine.test.js tests/reference.test.js tests/saves.test.js
+node --test tests/engine.test.js tests/reference.test.js tests/saves.test.js tests/troupe.test.js
 
 echo "== [4/7] Python 独立参照复核 =="
 python3 -I tools/independent_ref.py | tail -3
